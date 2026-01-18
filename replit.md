@@ -39,7 +39,8 @@ The frontend follows a component-based architecture with:
 - **Migrations**: Drizzle Kit with push-based schema synchronization
 
 Database tables:
-- `coaches`: Stores coach profiles with name, sport, image, rating, and review count
+- `users`: Stores registered users with name, email, hashed password, instagram, profile picture, isAthlete/isCoach roles, and timestamp
+- `coaches`: Stores coach profiles with userId reference, name, sport, instagram, image, rating, and review count
 - `reviews`: Stores reviews with coach reference, rating, comment, author name, and timestamp
 
 ### API Structure
@@ -53,6 +54,7 @@ Current endpoints:
 - `GET /api/coaches` - List coaches with optional search filter
 - `GET /api/coaches/:id` - Get single coach by ID
 - `POST /api/reviews` - Create a new review
+- `POST /api/auth/register` - Register new user (athlete/coach) with verification answer validation
 
 ### Design System
 Custom design tokens defined in CSS variables:
