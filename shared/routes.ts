@@ -93,6 +93,7 @@ export const api = {
           email: z.string(),
           isAthlete: z.boolean(),
           isCoach: z.boolean(),
+          role: z.string().optional(),
         }),
         401: errorSchemas.validation,
       },
@@ -115,11 +116,59 @@ export const api = {
           isAthlete: z.boolean(),
           isCoach: z.boolean(),
           profilePicture: z.string().nullable(),
+          role: z.string().optional(),
         }),
         401: errorSchemas.validation,
       },
     },
-  }
+  },
+  admin: {
+    pendingReviews: {
+      method: 'GET' as const,
+      path: '/api/admin/reviews',
+      responses: {
+        200: z.array(z.object({
+          id: z.number(),
+          coachId: z.number(),
+          rating: z.number(),
+          ratingResponseTime: z.number().nullable(),
+          ratingKnowledge: z.number().nullable(),
+          ratingResults: z.number().nullable(),
+          ratingCommunication: z.number().nullable(),
+          comment: z.string(),
+          authorName: z.string(),
+          proofUrl: z.string().nullable(),
+          status: z.string().nullable(),
+          createdAt: z.string().nullable(),
+          coachName: z.string(),
+          coachInstagram: z.string().nullable(),
+          coachPhone: z.string().nullable(),
+        })),
+        401: errorSchemas.validation,
+        403: errorSchemas.validation,
+      },
+    },
+    approveReview: {
+      method: 'POST' as const,
+      path: '/api/admin/reviews/:id/approve',
+      responses: {
+        200: z.object({ success: z.boolean() }),
+        401: errorSchemas.validation,
+        403: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
+    rejectReview: {
+      method: 'POST' as const,
+      path: '/api/admin/reviews/:id/reject',
+      responses: {
+        200: z.object({ success: z.boolean() }),
+        401: errorSchemas.validation,
+        403: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

@@ -9,6 +9,7 @@ interface User {
   isAthlete: boolean;
   isCoach: boolean;
   profilePicture: string | null;
+  role?: string;
 }
 
 interface AuthContextType {

@@ -161,6 +161,7 @@ export async function registerRoutes(
         email: user.email,
         isAthlete: user.isAthlete ?? false,
         isCoach: user.isCoach ?? false,
+        role: user.role ?? 'user',
       });
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -200,7 +201,66 @@ export async function registerRoutes(
       isAthlete: user.isAthlete ?? false,
       isCoach: user.isCoach ?? false,
       profilePicture: user.profilePicture,
+      role: user.role ?? 'user',
     });
+  });
+
+  // Admin routes
+  app.get(api.admin.pendingReviews.path, async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    const user = await storage.getUser(req.session.userId);
+    if (!user || user.role !== 'admin') {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const pendingReviews = await storage.getPendingReviews();
+    res.json(pendingReviews.map(r => ({
+      ...r,
+      createdAt: r.createdAt?.toISOString() ?? null,
+    })));
+  });
+
+  app.post(api.admin.approveReview.path, async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    const user = await storage.getUser(req.session.userId);
+    if (!user || user.role !== 'admin') {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const reviewId = Number(req.params.id);
+    const review = await storage.getReview(reviewId);
+    if (!review) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    await storage.updateReviewStatus(reviewId, 'approved');
+    res.json({ success: true });
+  });
+
+  app.post(api.admin.rejectReview.path, async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    const user = await storage.getUser(req.session.userId);
+    if (!user || user.role !== 'admin') {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const reviewId = Number(req.params.id);
+    const review = await storage.getReview(reviewId);
+    if (!review) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    await storage.updateReviewStatus(reviewId, 'rejected');
+    res.json({ success: true });
   });
 
   // Seed initial data if empty

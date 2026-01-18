@@ -11,6 +11,7 @@ import SearchResults from "@/pages/SearchResults";
 import Auth from "@/pages/Auth";
 import Login from "@/pages/Login";
 import RateCoach from "@/pages/RateCoach";
+import AdminDashboard from "@/pages/AdminDashboard";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Auth} />
       <Route path="/rate-coach" component={RateCoach} />
+      <Route path="/admin" component={AdminDashboard} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
