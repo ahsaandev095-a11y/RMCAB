@@ -30,7 +30,7 @@ export function Footer() {
           <div>
             <h4 className="font-bold mb-6 text-white">For Coaches</h4>
             <ul className="space-y-3 text-sm text-gray-400">
-              <li><Link href="/claim-profile" className="hover:text-[#F5C518] transition-colors">Claim Profile</Link></li>
+              <li><Link href="/register" className="hover:text-[#F5C518] transition-colors">Claim Profile</Link></li>
               <li><Link href="/coach-resources" className="hover:text-[#F5C518] transition-colors">Resources</Link></li>
               <li><Link href="/business" className="hover:text-[#F5C518] transition-colors">Business Solutions</Link></li>
             </ul>

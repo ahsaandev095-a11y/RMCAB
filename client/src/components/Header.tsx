@@ -12,12 +12,12 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full bg-[#202020] h-[72px] shadow-md">
       <div className="container mx-auto px-4 h-full flex items-center justify-between max-w-7xl">
         {/* Logo Area */}
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link href="/" className="flex items-center gap-3">
           <div className="relative overflow-hidden rounded-lg w-10 h-10 bg-white/10 p-0.5">
             <img 
               src={logo} 
               alt="Rate My Coach" 
-              className="w-full h-full object-cover rounded-md group-hover:scale-110 transition-transform duration-300" 
+              className="w-full h-full object-cover rounded-md" 
             />
           </div>
           <span className="text-white font-bold text-xl tracking-tight hidden sm:block">

@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { Header } from "@/components/Header";
 import { SearchHero } from "@/components/SearchHero";
 import { Footer } from "@/components/Footer";
@@ -69,9 +70,11 @@ export default function Home() {
                Join thousands of coaches who use our platform.
              </p>
              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-               <button className="px-8 py-4 rounded-lg bg-[#F5C518] text-[#111111] font-bold text-lg hover:bg-[#E6B800] transition-transform hover:-translate-y-0.5 shadow-xl shadow-yellow-500/20">
-                 Claim Profile
-               </button>
+               <Link href="/register">
+                 <button className="px-8 py-4 rounded-lg bg-[#F5C518] text-[#111111] font-bold text-lg hover:bg-[#E6B800] transition-colors" data-testid="button-claim-profile">
+                   Claim Profile
+                 </button>
+               </Link>
                <button className="px-8 py-4 rounded-lg bg-transparent border border-white/20 text-white font-bold text-lg hover:bg-white/10 transition-colors">
                  Learn More
                </button>
