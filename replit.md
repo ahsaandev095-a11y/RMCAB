@@ -53,8 +53,18 @@ Routes are defined declaratively in `shared/routes.ts` with:
 Current endpoints:
 - `GET /api/coaches` - List coaches with optional search filter
 - `GET /api/coaches/:id` - Get single coach by ID
-- `POST /api/reviews` - Create a new review
+- `POST /api/reviews` - Create a new review (requires athlete authentication)
 - `POST /api/auth/register` - Register new user (athlete/coach) with verification answer validation
+- `POST /api/auth/login` - Log in with email and password
+- `POST /api/auth/logout` - Log out current session
+- `GET /api/auth/me` - Get current authenticated user
+
+### Authentication System
+- **Session Management**: express-session with PostgreSQL session store (connect-pg-simple)
+- **Password Security**: bcrypt for password hashing
+- **Session Cookies**: HTTP-only cookies with secure session ID
+- **Auth Context**: React context provider (`AuthProvider`) for client-side auth state
+- **Role-Based Access**: Only athletes can submit reviews; coaches cannot review themselves
 
 ### Design System
 Custom design tokens defined in CSS variables:
@@ -72,7 +82,7 @@ Custom design tokens defined in CSS variables:
 
 ### Database
 - **PostgreSQL**: Primary database, connection via `DATABASE_URL` environment variable
-- **connect-pg-simple**: PostgreSQL session store (configured but sessions not yet implemented)
+- **connect-pg-simple**: PostgreSQL session store for authentication sessions
 
 ### Core Libraries
 - **Drizzle ORM**: Database queries and schema management
