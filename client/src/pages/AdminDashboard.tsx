@@ -121,6 +121,18 @@ export default function AdminDashboard() {
     );
   };
 
+  const calculateOverallRating = (review: PendingReview): string | null => {
+    const ratings = [
+      review.ratingResponseTime,
+      review.ratingKnowledge,
+      review.ratingResults,
+      review.ratingCommunication,
+    ].filter((r): r is number => r !== null);
+    if (ratings.length === 0) return null;
+    const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+    return avg.toFixed(1);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-[#202020] text-white py-4 px-6">
@@ -221,6 +233,15 @@ export default function AdminDashboard() {
                     <div>
                       <h4 className="font-semibold text-[#202020] mb-3">Ratings</h4>
                       <div className="space-y-2 text-sm">
+                        <div className="flex justify-between items-center bg-[#F5C518]/10 p-2 rounded-lg mb-2">
+                          <span className="font-semibold text-[#202020]">Overall Rating:</span>
+                          <div className="flex items-center gap-2">
+                            <Star className="w-5 h-5 text-[#F5C518] fill-current" />
+                            <span className="font-bold text-lg text-[#202020]" data-testid={`overall-rating-${review.id}`}>
+                              {calculateOverallRating(review) ?? "N/A"}
+                            </span>
+                          </div>
+                        </div>
                         <div className="flex justify-between items-center">
                           <span className="text-gray-500">Response Time:</span>
                           {renderStars(review.ratingResponseTime)}

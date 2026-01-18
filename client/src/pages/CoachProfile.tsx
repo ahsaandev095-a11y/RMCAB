@@ -54,7 +54,11 @@ export default function CoachProfile() {
       review.ratingCommunication,
     ].filter((r): r is number => r !== null);
     if (ratings.length === 0) return 0;
-    return Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length);
+    return ratings.reduce((a, b) => a + b, 0) / ratings.length;
+  };
+
+  const formatRating = (rating: number): string => {
+    return rating.toFixed(1);
   };
 
   const formatDate = (dateStr: string | null) => {
@@ -252,13 +256,18 @@ export default function CoachProfile() {
                           <div className="font-bold text-[#333333]">{review.authorName}</div>
                           <span className="text-xs text-gray-400">{formatDate(review.createdAt)}</span>
                         </div>
-                        <div className="flex text-[#F5C518] mb-2 text-sm">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <Star 
-                              key={star} 
-                              className={`w-4 h-4 ${star <= calculateAverageRating(review) ? "fill-current" : "text-gray-200"}`} 
-                            />
-                          ))}
+                        <div className="flex items-center gap-2 text-[#F5C518] mb-2 text-sm">
+                          <div className="flex">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star 
+                                key={star} 
+                                className={`w-4 h-4 ${star <= Math.round(calculateAverageRating(review)) ? "fill-current" : "text-gray-200"}`} 
+                              />
+                            ))}
+                          </div>
+                          <span className="font-bold text-[#202020]" data-testid={`review-rating-${review.id}`}>
+                            {formatRating(calculateAverageRating(review))}
+                          </span>
                         </div>
                         {review.communicationStyle && (
                           <div className="flex flex-wrap gap-1 mb-2">
