@@ -1,6 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
-import type { InsertReview } from "@shared/schema";
+
+type CreateReviewInput = {
+  coachId: number;
+  rating: number;
+  comment: string;
+};
 
 // ============================================
 // COACHES HOOKS
@@ -42,30 +47,24 @@ export function useCoach(id: number) {
 export function useCreateReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: InsertReview) => {
-      const validated = api.reviews.create.input.parse(data);
+    mutationFn: async (data: CreateReviewInput) => {
       const res = await fetch(api.reviews.create.path, {
         method: api.reviews.create.method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validated),
+        body: JSON.stringify(data),
         credentials: "include",
       });
       
       if (!res.ok) {
-        if (res.status === 400) {
-          const error = api.reviews.create.responses[400].parse(await res.json());
-          throw new Error(error.message);
-        }
-        throw new Error("Failed to create review");
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to create review");
       }
-      return api.reviews.create.responses[201].parse(await res.json());
+      return res.json();
     },
     onSuccess: (_, variables) => {
-      // Invalidate the specific coach to update rating count
       queryClient.invalidateQueries({ 
         queryKey: [api.coaches.get.path, variables.coachId] 
       });
-      // Also invalidate list in case it affects sorting/display
       queryClient.invalidateQueries({ 
         queryKey: [api.coaches.list.path] 
       });

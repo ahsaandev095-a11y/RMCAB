@@ -1,10 +1,11 @@
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useCoach, useCreateReview } from "@/hooks/use-coaches";
 import { Star, Share2, Flag, ArrowLeft, User } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -17,10 +18,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Form schema with coercive types for number inputs
-const reviewFormSchema = insertReviewSchema.extend({
+// Form schema for review - authorName is set server-side from logged in user
+const reviewFormSchema = z.object({
   rating: z.coerce.number().min(1).max(5),
   coachId: z.coerce.number(),
+  comment: z.string().min(1, "Please write a review"),
 });
 
 export default function CoachProfile() {
@@ -29,7 +31,11 @@ export default function CoachProfile() {
   const { data: coach, isLoading } = useCoach(id);
   const { mutate: createReview, isPending } = useCreateReview();
   const { toast } = useToast();
+  const { user, isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
+  const canReview = isAuthenticated && user?.isAthlete;
 
   const form = useForm({
     resolver: zodResolver(reviewFormSchema),
@@ -37,7 +43,6 @@ export default function CoachProfile() {
       coachId: id,
       rating: 5,
       comment: "",
-      authorName: "",
     },
   });
 
@@ -154,65 +159,85 @@ export default function CoachProfile() {
                         <p className="text-xs text-[#666666]">{coach.reviewCount} total reviews</p>
                       </div>
                       
-                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                        <DialogTrigger asChild>
-                          <button className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10">
-                            Write a Review
-                          </button>
-                        </DialogTrigger>
-                        <DialogContent className="sm:max-w-md bg-white">
-                          <DialogHeader>
-                            <DialogTitle>Rate {coach.name}</DialogTitle>
-                          </DialogHeader>
-                          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-                            <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
-                              <input 
-                                {...form.register("authorName")}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
-                                placeholder="John Doe"
-                                required 
-                              />
-                            </div>
-                            
-                            <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
-                              <div className="flex gap-2">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                  <button
-                                    key={star}
-                                    type="button"
-                                    onClick={() => form.setValue("rating", star)}
-                                    className={`p-1 rounded transition-transform hover:scale-110 ${
-                                      form.watch("rating") >= star ? "text-[#F5C518]" : "text-gray-200"
-                                    }`}
-                                  >
-                                    <Star className="w-8 h-8 fill-current" />
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
-                            <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">Your Review</label>
-                              <textarea 
-                                {...form.register("comment")}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none h-32 resize-none"
-                                placeholder="Share your experience..."
-                                required
-                              />
-                            </div>
-
+                      {canReview ? (
+                        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                          <DialogTrigger asChild>
                             <button 
-                              type="submit" 
-                              disabled={isPending}
-                              className="w-full btn-primary-yellow py-3 rounded-lg font-bold mt-2 disabled:opacity-50"
+                              className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
+                              data-testid="button-write-review"
                             >
-                              {isPending ? "Submitting..." : "Submit Review"}
+                              Write a Review
                             </button>
-                          </form>
-                        </DialogContent>
-                      </Dialog>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md bg-white">
+                            <DialogHeader>
+                              <DialogTitle>Rate {coach.name}</DialogTitle>
+                            </DialogHeader>
+                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+                                <div className="flex gap-2">
+                                  {[1, 2, 3, 4, 5].map((star) => (
+                                    <button
+                                      key={star}
+                                      type="button"
+                                      onClick={() => form.setValue("rating", star)}
+                                      className={`p-1 rounded transition-transform hover:scale-110 ${
+                                        form.watch("rating") >= star ? "text-[#F5C518]" : "text-gray-200"
+                                      }`}
+                                      data-testid={`button-rating-${star}`}
+                                    >
+                                      <Star className="w-8 h-8 fill-current" />
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Your Review</label>
+                                <textarea 
+                                  {...form.register("comment")}
+                                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none h-32 resize-none"
+                                  placeholder="Share your experience..."
+                                  required
+                                  data-testid="input-review-comment"
+                                />
+                              </div>
+
+                              <button 
+                                type="submit" 
+                                disabled={isPending}
+                                className="w-full btn-primary-yellow py-3 rounded-lg font-bold mt-2 disabled:opacity-50"
+                                data-testid="button-submit-review"
+                              >
+                                {isPending ? "Submitting..." : "Submit Review"}
+                              </button>
+                            </form>
+                          </DialogContent>
+                        </Dialog>
+                      ) : (
+                        <button 
+                          onClick={() => {
+                            if (!isAuthenticated) {
+                              toast({
+                                title: "Login Required",
+                                description: "Please sign in to write a review",
+                              });
+                              navigate("/login");
+                            } else if (user && !user.isAthlete) {
+                              toast({
+                                title: "Athletes Only",
+                                description: "Only athletes can submit reviews for coaches",
+                                variant: "destructive",
+                              });
+                            }
+                          }}
+                          className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
+                          data-testid="button-write-review"
+                        >
+                          Write a Review
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

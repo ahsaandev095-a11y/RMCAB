@@ -29,8 +29,34 @@ export async function registerRoutes(
 
   app.post(api.reviews.create.path, async (req, res) => {
     try {
+      if (!req.session.userId) {
+        return res.status(401).json({
+          message: "You must be logged in to submit a review",
+        });
+      }
+
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        return res.status(401).json({
+          message: "User not found",
+        });
+      }
+
+      if (!user.isAthlete) {
+        return res.status(403).json({
+          message: "Only athletes can submit reviews",
+        });
+      }
+
       const input = api.reviews.create.input.parse(req.body);
-      const review = await storage.createReview(input);
+      
+      const reviewData = {
+        ...input,
+        authorName: user.name,
+        userId: user.id,
+      };
+      
+      const review = await storage.createReview(reviewData);
       res.status(201).json(review);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -89,6 +115,8 @@ export async function registerRoutes(
         });
       }
 
+      req.session.userId = user.id;
+      
       res.status(201).json({
         id: user.id,
         name: user.name,
@@ -105,6 +133,74 @@ export async function registerRoutes(
       }
       throw err;
     }
+  });
+
+  app.post(api.auth.login.path, async (req, res) => {
+    try {
+      const input = api.auth.login.input.parse(req.body);
+      
+      const user = await storage.getUserByEmail(input.email);
+      if (!user) {
+        return res.status(401).json({
+          message: "Invalid email or password",
+        });
+      }
+
+      const validPassword = await bcrypt.compare(input.password, user.password);
+      if (!validPassword) {
+        return res.status(401).json({
+          message: "Invalid email or password",
+        });
+      }
+
+      req.session.userId = user.id;
+      
+      res.json({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        isAthlete: user.isAthlete ?? false,
+        isCoach: user.isCoach ?? false,
+      });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.post(api.auth.logout.path, (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ success: false });
+      }
+      res.clearCookie('connect.sid');
+      res.json({ success: true });
+    });
+  });
+
+  app.get(api.auth.me.path, async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    const user = await storage.getUser(req.session.userId);
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+
+    res.json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      isAthlete: user.isAthlete ?? false,
+      isCoach: user.isCoach ?? false,
+      profilePicture: user.profilePicture,
+    });
   });
 
   // Seed initial data if empty

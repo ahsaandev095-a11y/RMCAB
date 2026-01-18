@@ -1,12 +1,24 @@
 import { Link, useLocation } from "wouter";
 import logo from "@assets/Logo_1768734204427.jpeg";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, User } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useAuth } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Header() {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    setIsMobileMenuOpen(false);
+  };
+
+  const getInitials = (name: string) => {
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#202020] h-[72px] shadow-md">
@@ -27,16 +39,45 @@ export function Header() {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-4">
-          <Link href="/login">
-            <button className="px-5 py-2.5 rounded-lg text-sm font-semibold btn-secondary-dark">
-              Sign in
-            </button>
-          </Link>
-          <Link href="/register">
-            <button className="px-5 py-2.5 rounded-lg text-sm font-semibold btn-secondary-light">
-              Register
-            </button>
-          </Link>
+          {isAuthenticated && user ? (
+            <>
+              <div className="flex items-center gap-3 text-white">
+                <Avatar className="h-9 w-9 border-2 border-white/20">
+                  <AvatarImage src={user.profilePicture || undefined} alt={user.name} />
+                  <AvatarFallback className="bg-[#F5C518] text-[#202020] font-bold text-sm">
+                    {getInitials(user.name)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="text-sm">
+                  <p className="font-semibold">{user.name}</p>
+                  <p className="text-xs text-gray-400">
+                    {user.isAthlete && user.isCoach ? "Athlete & Coach" : user.isAthlete ? "Athlete" : "Coach"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2.5 rounded-lg text-sm font-semibold btn-secondary-dark flex items-center gap-2"
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login">
+                <button className="px-5 py-2.5 rounded-lg text-sm font-semibold btn-secondary-dark">
+                  Sign in
+                </button>
+              </Link>
+              <Link href="/register">
+                <button className="px-5 py-2.5 rounded-lg text-sm font-semibold btn-secondary-light">
+                  Register
+                </button>
+              </Link>
+            </>
+          )}
           <Link href="/rate-coach">
             <button className="px-6 py-2.5 rounded-lg text-sm font-bold btn-primary-yellow shadow-lg shadow-yellow-500/20">
               Write a Review
@@ -63,16 +104,44 @@ export function Header() {
             className="md:hidden bg-[#252525] border-t border-white/10 overflow-hidden"
           >
             <div className="p-4 flex flex-col gap-3">
-              <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>
-                <button className="w-full py-3 rounded-lg text-sm font-semibold btn-secondary-dark">
-                  Sign in
-                </button>
-              </Link>
-              <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>
-                <button className="w-full py-3 rounded-lg text-sm font-semibold btn-secondary-light">
-                  Register
-                </button>
-              </Link>
+              {isAuthenticated && user ? (
+                <>
+                  <div className="flex items-center gap-3 text-white px-2 py-2">
+                    <Avatar className="h-10 w-10 border-2 border-white/20">
+                      <AvatarImage src={user.profilePicture || undefined} alt={user.name} />
+                      <AvatarFallback className="bg-[#F5C518] text-[#202020] font-bold">
+                        {getInitials(user.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold">{user.name}</p>
+                      <p className="text-xs text-gray-400">
+                        {user.isAthlete && user.isCoach ? "Athlete & Coach" : user.isAthlete ? "Athlete" : "Coach"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full py-3 rounded-lg text-sm font-semibold btn-secondary-dark flex items-center justify-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>
+                    <button className="w-full py-3 rounded-lg text-sm font-semibold btn-secondary-dark">
+                      Sign in
+                    </button>
+                  </Link>
+                  <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>
+                    <button className="w-full py-3 rounded-lg text-sm font-semibold btn-secondary-light">
+                      Register
+                    </button>
+                  </Link>
+                </>
+              )}
               <Link href="/rate-coach" onClick={() => setIsMobileMenuOpen(false)}>
                 <button className="w-full py-3 rounded-lg text-sm font-bold btn-primary-yellow">
                   Write a Review

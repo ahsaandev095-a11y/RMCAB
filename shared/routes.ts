@@ -50,10 +50,16 @@ export const api = {
     create: {
       method: 'POST' as const,
       path: '/api/reviews',
-      input: insertReviewSchema,
+      input: z.object({
+        coachId: z.number(),
+        rating: z.number().min(1).max(5),
+        comment: z.string().min(1, "Please write a review"),
+      }),
       responses: {
         201: z.custom<typeof reviews.$inferSelect>(),
         400: errorSchemas.validation,
+        401: errorSchemas.validation,
+        403: errorSchemas.validation,
       },
     },
   },
@@ -71,6 +77,46 @@ export const api = {
           isCoach: z.boolean(),
         }),
         400: errorSchemas.validation,
+      },
+    },
+    login: {
+      method: 'POST' as const,
+      path: '/api/auth/login',
+      input: z.object({
+        email: z.string().email("Please enter a valid email"),
+        password: z.string().min(1, "Password is required"),
+      }),
+      responses: {
+        200: z.object({
+          id: z.number(),
+          name: z.string(),
+          email: z.string(),
+          isAthlete: z.boolean(),
+          isCoach: z.boolean(),
+        }),
+        401: errorSchemas.validation,
+      },
+    },
+    logout: {
+      method: 'POST' as const,
+      path: '/api/auth/logout',
+      responses: {
+        200: z.object({ success: z.boolean() }),
+      },
+    },
+    me: {
+      method: 'GET' as const,
+      path: '/api/auth/me',
+      responses: {
+        200: z.object({
+          id: z.number(),
+          name: z.string(),
+          email: z.string(),
+          isAthlete: z.boolean(),
+          isCoach: z.boolean(),
+          profilePicture: z.string().nullable(),
+        }),
+        401: errorSchemas.validation,
       },
     },
   }

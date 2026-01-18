@@ -28,6 +28,7 @@ export const coaches = pgTable("coaches", {
 export const reviews = pgTable("reviews", {
   id: serial("id").primaryKey(),
   coachId: integer("coach_id").notNull(),
+  userId: integer("user_id").references(() => users.id),
   rating: integer("rating").notNull(),
   comment: text("comment").notNull(),
   authorName: text("author_name").notNull(),

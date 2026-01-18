@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import logo from "@assets/Logo_1768734204427.jpeg";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Login() {
   const { toast } = useToast();
+  const { login } = useAuth();
+  const [, navigate] = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleInputChange = (field: string, value: string) => {
     if (field === "email") setEmail(value);
@@ -34,14 +38,28 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (validateForm()) {
+    if (!validateForm()) return;
+    
+    setIsLoading(true);
+    try {
+      const user = await login(email, password);
       toast({
-        title: "Login",
-        description: "Backend integration coming soon!",
+        title: "Welcome back!",
+        description: `Logged in as ${user.name}`,
       });
+      navigate("/");
+    } catch (err: any) {
+      const message = err?.message || "Invalid email or password";
+      toast({
+        title: "Login failed",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -99,10 +117,11 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full btn-primary-yellow py-3.5 rounded-lg font-bold text-base shadow-lg shadow-yellow-500/20 mt-2"
+            disabled={isLoading}
+            className="w-full btn-primary-yellow py-3.5 rounded-lg font-bold text-base shadow-lg shadow-yellow-500/20 mt-2 disabled:opacity-50"
             data-testid="button-login"
           >
-            Login
+            {isLoading ? "Logging in..." : "Login"}
           </button>
         </form>
 
