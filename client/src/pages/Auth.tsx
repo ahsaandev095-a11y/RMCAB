@@ -116,6 +116,9 @@ export default function Auth() {
     } else if (formData.verificationAnswer.trim().toLowerCase() !== "derek lunsford") {
       newErrors.verificationAnswer = "Wrong answer";
     }
+    if (formData.isCoach && !uploadedImagePath) {
+      newErrors.profilePicture = "Profile picture is required for coaches";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -253,7 +256,7 @@ export default function Auth() {
             {isRegister && (
               <div>
                 <label className="block text-sm font-medium text-[#333333] mb-1">
-                  Profile Picture
+                  Profile Picture {formData.isCoach && <span className="text-red-500">*</span>}
                 </label>
                 <div className="flex items-center gap-4">
                   {previewUrl && (
@@ -274,6 +277,7 @@ export default function Auth() {
                     />
                   </label>
                 </div>
+                {errors.profilePicture && <p className="text-red-500 text-sm mt-1">{errors.profilePicture}</p>}
               </div>
             )}
 
