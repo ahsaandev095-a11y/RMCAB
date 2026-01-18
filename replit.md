@@ -39,9 +39,9 @@ The frontend follows a component-based architecture with:
 - **Migrations**: Drizzle Kit with push-based schema synchronization
 
 Database tables:
-- `users`: Stores registered users with name, email, hashed password, instagram, profile picture, isAthlete/isCoach roles, and timestamp
-- `coaches`: Stores coach profiles with userId reference, name, sport, instagram, image, rating, and review count
-- `reviews`: Stores reviews with coach reference, rating, comment, author name, and timestamp
+- `users`: Stores registered users with name, email, hashed password, instagram, profile picture, isAthlete/isCoach roles, role (user/admin), and timestamp
+- `coaches`: Stores coach profiles with userId reference, name, sport, phone, instagram, image, rating, and review count
+- `reviews`: Stores reviews with coach reference, overall rating, detailed ratings (responseTime, knowledge, results, communication), comment, author name, status (pending/approved/rejected), proofUrl, and timestamp
 
 ### API Structure
 Routes are defined declaratively in `shared/routes.ts` with:
@@ -53,11 +53,16 @@ Routes are defined declaratively in `shared/routes.ts` with:
 Current endpoints:
 - `GET /api/coaches` - List coaches with optional search filter
 - `GET /api/coaches/:id` - Get single coach by ID
-- `POST /api/reviews` - Create a new review (requires athlete authentication)
+- `POST /api/reviews` - Create a new review (requires athlete authentication, status defaults to pending)
 - `POST /api/auth/register` - Register new user (athlete/coach) with verification answer validation
 - `POST /api/auth/login` - Log in with email and password
 - `POST /api/auth/logout` - Log out current session
 - `GET /api/auth/me` - Get current authenticated user
+
+Admin endpoints (require admin role):
+- `GET /api/admin/reviews` - List pending reviews with coach and athlete details
+- `POST /api/admin/reviews/:id/approve` - Approve a pending review
+- `POST /api/admin/reviews/:id/reject` - Reject a pending review
 
 ### Authentication System
 - **Session Management**: express-session with PostgreSQL session store (connect-pg-simple)
