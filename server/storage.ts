@@ -10,7 +10,7 @@ import {
   type Review,
   type User
 } from "@shared/schema";
-import { eq, like } from "drizzle-orm";
+import { eq, ilike } from "drizzle-orm";
 
 export interface PendingReview {
   id: number;
@@ -59,7 +59,7 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   async getCoaches(search?: string): Promise<Coach[]> {
     if (search) {
-      return await db.select().from(coaches).where(like(coaches.name, `%${search}%`));
+      return await db.select().from(coaches).where(ilike(coaches.name, `%${search}%`));
     }
     return await db.select().from(coaches);
   }
@@ -73,7 +73,7 @@ export class DatabaseStorage implements IStorage {
     // Get all coaches
     let coachList: Coach[];
     if (search) {
-      coachList = await db.select().from(coaches).where(like(coaches.name, `%${search}%`));
+      coachList = await db.select().from(coaches).where(ilike(coaches.name, `%${search}%`));
     } else {
       coachList = await db.select().from(coaches);
     }

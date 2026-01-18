@@ -1,17 +1,61 @@
-import { Search } from "lucide-react";
-import { useState } from "react";
-import { useLocation } from "wouter";
-import { motion } from "framer-motion";
+import { Search, Star, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Link } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+interface CoachWithRating {
+  id: number;
+  name: string;
+  sport: string;
+  instagram: string | null;
+  imageUrl: string | null;
+  calculatedRating: string;
+  feedbackCount: number;
+}
 
 export function SearchHero() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [, setLocation] = useLocation();
+  const [showResults, setShowResults] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchTerm.trim()) {
-      setLocation(`/search?q=${encodeURIComponent(searchTerm)}`);
+  const { data: searchResults, isLoading } = useQuery<CoachWithRating[]>({
+    queryKey: ["/api/coaches-with-ratings", searchTerm],
+    queryFn: async () => {
+      if (!searchTerm.trim()) return [];
+      const res = await fetch(`/api/coaches-with-ratings?search=${encodeURIComponent(searchTerm)}`);
+      if (!res.ok) throw new Error("Failed to fetch coaches");
+      return res.json();
+    },
+    enabled: searchTerm.trim().length > 0,
+  });
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowResults(false);
+      }
     }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      setShowResults(true);
+    } else {
+      setShowResults(false);
+    }
+  }, [searchTerm]);
+
+  const getInitials = (name: string) => {
+    return name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+  };
+
+  const clearSearch = () => {
+    setSearchTerm("");
+    setShowResults(false);
   };
 
   return (
@@ -40,38 +84,100 @@ export function SearchHero() {
           Find the perfect mentor for your journey.
         </motion.p>
 
-        <motion.form 
+        <motion.div 
+          ref={searchRef}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4, delay: 0.2 }}
-          onSubmit={handleSearch}
-          className="w-full max-w-2xl relative group"
+          className="w-full max-w-2xl relative"
         >
-          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-            <Search className="w-5 h-5" />
+          <div className="relative">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
+              <Search className="w-5 h-5" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search by coach name"
+              className="w-full h-14 pl-12 pr-12 rounded-full border border-gray-200 shadow-sm 
+                       focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/20 
+                       text-lg transition-all duration-200 placeholder:text-gray-400"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onFocus={() => searchTerm.trim() && setShowResults(true)}
+              data-testid="input-search"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                className="absolute inset-y-0 right-4 flex items-center text-gray-400 hover:text-gray-600"
+                data-testid="button-clear-search"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
-          <input
-            type="text"
-            placeholder="Search by coach name"
-            className="w-full h-14 pl-12 pr-32 rounded-full border border-gray-200 shadow-sm 
-                     focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/20 
-                     text-lg transition-all duration-200 placeholder:text-gray-400"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            data-testid="input-search"
-          />
-          <div className="absolute top-1.5 right-1.5 bottom-1.5">
-            <button 
-              type="submit"
-              className="h-full px-8 rounded-full bg-[#F5C518] hover:bg-[#E6B800] 
-                       text-[#111111] font-bold text-sm transition-all duration-200
-                       hover:shadow-md active:scale-95"
-              data-testid="button-search"
-            >
-              Search
-            </button>
-          </div>
-        </motion.form>
+
+          <AnimatePresence>
+            {showResults && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50"
+                data-testid="search-results-dropdown"
+              >
+                {isLoading ? (
+                  <div className="p-4 text-center text-gray-500">
+                    <div className="animate-spin w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-2"></div>
+                    Searching...
+                  </div>
+                ) : searchResults && searchResults.length > 0 ? (
+                  <div className="max-h-80 overflow-y-auto">
+                    {searchResults.map((coach) => (
+                      <Link 
+                        key={coach.id} 
+                        href={`/coach/${coach.id}`}
+                        onClick={() => setShowResults(false)}
+                      >
+                        <div 
+                          className="flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-50 last:border-b-0"
+                          data-testid={`search-result-${coach.id}`}
+                        >
+                          <Avatar className="h-12 w-12 border border-gray-200">
+                            <AvatarImage src={coach.imageUrl || undefined} alt={coach.name} />
+                            <AvatarFallback className="bg-[#F5C518] text-[#202020] font-bold">
+                              {getInitials(coach.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 text-left">
+                            <h4 className="font-bold text-[#202020]">{coach.name}</h4>
+                            <p className="text-sm text-[#666666]">{coach.sport}</p>
+                          </div>
+                          <div className="flex items-center gap-2 text-right">
+                            <div className="flex items-center gap-1">
+                              <Star className="w-4 h-4 fill-[#F5C518] text-[#F5C518]" />
+                              <span className="font-bold text-[#333333]">{coach.calculatedRating}</span>
+                            </div>
+                            <span className="text-sm text-[#666666]">
+                              ({coach.feedbackCount})
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-6 text-center">
+                    <p className="text-gray-500 mb-1">No coaches found</p>
+                    <p className="text-sm text-gray-400">Try a different search term</p>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
         <motion.div 
           initial={{ opacity: 0 }}
