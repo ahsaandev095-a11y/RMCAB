@@ -149,7 +149,7 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-white">
+    <div className="min-h-screen bg-white">
       <div className="flex flex-col justify-center px-8 md:px-16 lg:px-24 py-12 overflow-y-auto">
         <div className="mb-8">
           <Link href="/">
@@ -374,19 +374,6 @@ export default function Auth() {
             >
               {isRegister ? "Sign in" : "Sign up"}
             </Link>
-          </p>
-        </div>
-      </div>
-
-      <div className="hidden lg:block bg-[#202020] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/20 to-transparent mix-blend-overlay"></div>
-        <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-
-        <div className="absolute bottom-20 left-16 max-w-md text-white z-10">
-          <h2 className="text-4xl font-extrabold mb-4">Elevate your game.</h2>
-          <p className="text-lg text-gray-400">
-            Join the fastest growing community of athletes and coaches dedicated to excellence
-            through feedback.
           </p>
         </div>
       </div>
