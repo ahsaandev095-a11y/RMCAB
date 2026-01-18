@@ -49,12 +49,12 @@ export default function RateCoach() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const validTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
       if (validTypes.includes(file.type)) {
         setProofFile(file);
         setErrors(prev => ({ ...prev, proofFile: "" }));
       } else {
-        setErrors(prev => ({ ...prev, proofFile: "Please upload a PDF, JPG, or PNG file" }));
+        setErrors(prev => ({ ...prev, proofFile: "Please upload a PDF, JPG, PNG, or WEBP file" }));
       }
     }
   };
@@ -64,9 +64,6 @@ export default function RateCoach() {
     
     if (!coachName.trim()) {
       newErrors.coachName = "Coach name is required";
-    }
-    if (overallRating === 0) {
-      newErrors.overallRating = "Please provide an overall rating";
     }
     if (!writtenReview.trim()) {
       newErrors.writtenReview = "Please write your review";
@@ -257,15 +254,6 @@ export default function RateCoach() {
                       Ratings & Evaluation
                     </h2>
                     
-                    <div>
-                      <StarRating 
-                        value={overallRating} 
-                        onChange={setOverallRating} 
-                        label="Overall Star Rating *" 
-                      />
-                      {errors.overallRating && <p className="text-red-500 text-sm mt-1">{errors.overallRating}</p>}
-                    </div>
-
                     <StarRating value={responseTime} onChange={setResponseTime} label="Response Time" />
                     <StarRating value={knowledge} onChange={setKnowledge} label="Knowledge of Coach" />
                     <StarRating value={results} onChange={setResults} label="Results With You" />
@@ -313,13 +301,13 @@ export default function RateCoach() {
                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
                           <Upload className="w-8 h-8 text-gray-400 mb-2" />
                           <p className="text-sm text-[#666666]">
-                            {proofFile ? proofFile.name : "Click to upload PDF, JPG, or PNG"}
+                            {proofFile ? proofFile.name : "Upload your receipt, transaction document with Coach"}
                           </p>
                         </div>
                         <input 
                           type="file" 
                           className="hidden" 
-                          accept=".pdf,.jpg,.jpeg,.png"
+                          accept=".pdf,.jpg,.jpeg,.png,.webp"
                           onChange={handleFileChange}
                           data-testid="input-proof-file"
                         />
