@@ -83,7 +83,7 @@ export async function registerRoutes(
   });
 
   app.get(api.reviews.getByCoachName.path, async (req, res) => {
-    const coachName = decodeURIComponent(req.params.coachName);
+    const coachName = decodeURIComponent(String(req.params.coachName));
     const approvedReviews = await storage.getApprovedReviewsByCoachName(coachName);
     res.json(approvedReviews.map(r => ({
       ...r,

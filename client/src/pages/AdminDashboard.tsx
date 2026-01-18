@@ -9,20 +9,21 @@ import { Button } from "@/components/ui/button";
 
 interface PendingReview {
   id: number;
-  coachId: number;
-  rating: number;
+  coachName: string;
+  coachInstagram: string | null;
+  coachEmail: string | null;
+  coachPhone: string | null;
+  coachWhatsapp: string | null;
   ratingResponseTime: number | null;
   ratingKnowledge: number | null;
   ratingResults: number | null;
   ratingCommunication: number | null;
+  communicationStyle: string | null;
   comment: string;
   authorName: string;
   proofUrl: string | null;
   status: string | null;
   createdAt: string | null;
-  coachName: string;
-  coachInstagram: string | null;
-  coachPhone: string | null;
 }
 
 export default function AdminDashboard() {
@@ -203,8 +204,16 @@ export default function AdminDashboard() {
                           <span className="font-medium">{review.coachInstagram || "N/A"}</span>
                         </div>
                         <div className="flex justify-between">
+                          <span className="text-gray-500">Email:</span>
+                          <span className="font-medium">{review.coachEmail || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between">
                           <span className="text-gray-500">Phone:</span>
                           <span className="font-medium">{review.coachPhone || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">WhatsApp:</span>
+                          <span className="font-medium">{review.coachWhatsapp || "N/A"}</span>
                         </div>
                       </div>
                     </div>
@@ -212,10 +221,6 @@ export default function AdminDashboard() {
                     <div>
                       <h4 className="font-semibold text-[#202020] mb-3">Ratings</h4>
                       <div className="space-y-2 text-sm">
-                        <div className="flex justify-between items-center">
-                          <span className="text-gray-500">Overall:</span>
-                          {renderStars(review.rating)}
-                        </div>
                         <div className="flex justify-between items-center">
                           <span className="text-gray-500">Response Time:</span>
                           {renderStars(review.ratingResponseTime)}
@@ -232,6 +237,12 @@ export default function AdminDashboard() {
                           <span className="text-gray-500">Communication:</span>
                           {renderStars(review.ratingCommunication)}
                         </div>
+                        {review.communicationStyle && (
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-500">Style:</span>
+                            <span className="font-medium text-xs">{review.communicationStyle}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

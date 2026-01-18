@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/use-auth";
+import { useUpload } from "@/hooks/use-upload";
 
 const communicationStyles = [
   "Professional",
@@ -18,6 +22,7 @@ const communicationStyles = [
 
 export default function RateCoach() {
   const { toast } = useToast();
+  const { user } = useAuth();
   
   const [coachName, setCoachName] = useState("");
   const [coachInstagram, setCoachInstagram] = useState("");
@@ -26,7 +31,6 @@ export default function RateCoach() {
   const [coachWhatsApp, setCoachWhatsApp] = useState("");
   const [coachingPlatform, setCoachingPlatform] = useState("");
   
-  const [overallRating, setOverallRating] = useState(0);
   const [responseTime, setResponseTime] = useState(0);
   const [knowledge, setKnowledge] = useState(0);
   const [results, setResults] = useState(0);
@@ -35,8 +39,69 @@ export default function RateCoach() {
   const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
   const [writtenReview, setWrittenReview] = useState("");
   const [proofFile, setProofFile] = useState<File | null>(null);
+  const [uploadedProofUrl, setUploadedProofUrl] = useState<string | null>(null);
   
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const { uploadFile, isUploading } = useUpload({
+    onSuccess: (response) => {
+      setUploadedProofUrl(response.objectPath);
+    },
+  });
+
+  const submitReviewMutation = useMutation({
+    mutationFn: async (data: {
+      coachName: string;
+      coachInstagram?: string;
+      coachEmail?: string;
+      coachPhone?: string;
+      coachWhatsapp?: string;
+      coachingPlatform?: string;
+      ratingResponseTime?: number;
+      ratingKnowledge?: number;
+      ratingResults?: number;
+      ratingCommunication?: number;
+      communicationStyle?: string;
+      comment: string;
+      proofUrl?: string;
+    }) => {
+      const response = await apiRequest("POST", "/api/reviews", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Review Submitted",
+        description: "Thank you! Your review is pending admin approval and will appear once verified.",
+        className: "bg-green-50 border-green-200 text-green-900",
+      });
+      resetForm();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Submission Failed",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resetForm = () => {
+    setCoachName("");
+    setCoachInstagram("");
+    setCoachEmail("");
+    setCoachPhone("");
+    setCoachWhatsApp("");
+    setCoachingPlatform("");
+    setResponseTime(0);
+    setKnowledge(0);
+    setResults(0);
+    setCommunication(0);
+    setSelectedStyles([]);
+    setWrittenReview("");
+    setProofFile(null);
+    setUploadedProofUrl(null);
+    setErrors({});
+  };
 
   const handleStyleToggle = (style: string) => {
     setSelectedStyles(prev => 
@@ -46,13 +111,17 @@ export default function RateCoach() {
     );
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const validTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
       if (validTypes.includes(file.type)) {
         setProofFile(file);
         setErrors(prev => ({ ...prev, proofFile: "" }));
+        const result = await uploadFile(file);
+        if (result) {
+          setUploadedProofUrl(result.objectPath);
+        }
       } else {
         setErrors(prev => ({ ...prev, proofFile: "Please upload a PDF, JPG, PNG, or WEBP file" }));
       }
@@ -76,38 +145,46 @@ export default function RateCoach() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!user) {
+      toast({
+        title: "Please Sign In",
+        description: "You must be logged in as an athlete to submit a review.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!user.isAthlete) {
+      toast({
+        title: "Athletes Only",
+        description: "Only athletes can submit reviews.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     if (!validateForm()) {
       return;
     }
 
-    if (proofFile) {
-      console.log("Uploaded file name:", proofFile.name);
-    }
-
-    toast({
-      title: "Review Submitted",
-      description: "Thank you for sharing your experience! Your review will help other athletes.",
-      className: "bg-green-50 border-green-200 text-green-900",
+    submitReviewMutation.mutate({
+      coachName,
+      coachInstagram: coachInstagram || undefined,
+      coachEmail: coachEmail || undefined,
+      coachPhone: coachPhone || undefined,
+      coachWhatsapp: coachWhatsApp || undefined,
+      coachingPlatform: coachingPlatform || undefined,
+      ratingResponseTime: responseTime || undefined,
+      ratingKnowledge: knowledge || undefined,
+      ratingResults: results || undefined,
+      ratingCommunication: communication || undefined,
+      communicationStyle: selectedStyles.length > 0 ? selectedStyles.join(", ") : undefined,
+      comment: writtenReview,
+      proofUrl: uploadedProofUrl || undefined,
     });
-
-    setCoachName("");
-    setCoachInstagram("");
-    setCoachEmail("");
-    setCoachPhone("");
-    setCoachWhatsApp("");
-    setCoachingPlatform("");
-    setOverallRating(0);
-    setResponseTime(0);
-    setKnowledge(0);
-    setResults(0);
-    setCommunication(0);
-    setSelectedStyles([]);
-    setWrittenReview("");
-    setProofFile(null);
-    setErrors({});
   };
 
   const StarRating = ({ 
@@ -345,10 +422,11 @@ export default function RateCoach() {
 
                     <Button 
                       type="submit"
+                      disabled={submitReviewMutation.isPending || isUploading}
                       className="w-full bg-[#F5C518] text-[#111111] font-bold py-3 border-[#F5C518]"
                       data-testid="button-submit-review"
                     >
-                      Submit Review
+                      {isUploading ? "Uploading..." : submitReviewMutation.isPending ? "Submitting..." : "Submit Review"}
                     </Button>
                   </CardContent>
                 </Card>
