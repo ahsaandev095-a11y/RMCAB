@@ -37,7 +37,7 @@ export function Header() {
               Register
             </button>
           </Link>
-          <Link href="/write-review">
+          <Link href="/rate-coach">
             <button className="px-6 py-2.5 rounded-lg text-sm font-bold btn-primary-yellow shadow-lg shadow-yellow-500/20">
               Write a Review
             </button>
@@ -73,7 +73,7 @@ export function Header() {
                   Register
                 </button>
               </Link>
-              <Link href="/write-review" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/rate-coach" onClick={() => setIsMobileMenuOpen(false)}>
                 <button className="w-full py-3 rounded-lg text-sm font-bold btn-primary-yellow">
                   Write a Review
                 </button>

@@ -22,7 +22,7 @@ export function Footer() {
             <h4 className="font-bold mb-6 text-white">For Athletes</h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li><Link href="/search" className="hover:text-[#F5C518] transition-colors">Find a Coach</Link></li>
-              <li><Link href="/write-review" className="hover:text-[#F5C518] transition-colors">Write a Review</Link></li>
+              <li><Link href="/rate-coach" className="hover:text-[#F5C518] transition-colors">Write a Review</Link></li>
               <li><Link href="/guidelines" className="hover:text-[#F5C518] transition-colors">Community Guidelines</Link></li>
             </ul>
           </div>

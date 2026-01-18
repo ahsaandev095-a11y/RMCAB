@@ -8,6 +8,7 @@ import Home from "@/pages/Home";
 import CoachProfile from "@/pages/CoachProfile";
 import SearchResults from "@/pages/SearchResults";
 import Auth from "@/pages/Auth";
+import Login from "@/pages/Login";
 import RateCoach from "@/pages/RateCoach";
 
 function Router() {
@@ -16,7 +17,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/search" component={SearchResults} />
       <Route path="/coach/:id" component={CoachProfile} />
-      <Route path="/login" component={Auth} />
+      <Route path="/login" component={Login} />
       <Route path="/register" component={Auth} />
       <Route path="/rate-coach" component={RateCoach} />
       {/* Fallback to 404 */}
