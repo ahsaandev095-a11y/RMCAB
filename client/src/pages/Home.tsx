@@ -20,13 +20,7 @@ export default function Home() {
     queryKey: ["/api/coaches-with-ratings"],
   });
 
-  // Mock featured coaches if DB is empty to show UI
-  const displayCoaches = coaches && coaches.length > 0 ? coaches : [
-    { id: 1, name: "Sarah Johnson", sport: "Tennis", instagram: "sarahj_tennis", calculatedRating: "5.0", feedbackCount: 42, imageUrl: null },
-    { id: 2, name: "Mike Chen", sport: "Weightlifting", instagram: "mikechen_fit", calculatedRating: "4.0", feedbackCount: 15, imageUrl: null },
-    { id: 3, name: "Jessica Davis", sport: "Swimming", instagram: "jess_swims", calculatedRating: "5.0", feedbackCount: 89, imageUrl: null },
-    { id: 4, name: "David Wilson", sport: "Basketball", instagram: "dwilson_hoops", calculatedRating: "4.0", feedbackCount: 23, imageUrl: null }
-  ];
+  const displayCoaches = coaches || [];
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -54,11 +48,15 @@ export default function Home() {
                   <div key={n} className="h-80 bg-white rounded-xl animate-pulse" />
                 ))}
               </div>
-            ) : (
+            ) : displayCoaches.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
                 {displayCoaches.map((coach: any) => (
                   <CoachCard key={coach.id} coach={coach} />
                 ))}
+              </div>
+            ) : (
+              <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
+                <p className="text-[#666666] text-lg">No coaches available yet. Be the first to register as a coach!</p>
               </div>
             )}
             
