@@ -153,15 +153,17 @@ export function SearchHero() {
                           </Avatar>
                           <div className="flex-1 text-left">
                             <h4 className="font-bold text-[#202020]">{coach.name}</h4>
-                            <p className="text-sm text-[#666666]">{coach.sport}</p>
+                            {coach.instagram && (
+                              <p className="text-sm text-[#666666]">@{coach.instagram}</p>
+                            )}
                           </div>
-                          <div className="flex items-center gap-2 text-right">
+                          <div className="flex items-center gap-3 text-right">
                             <div className="flex items-center gap-1">
                               <Star className="w-4 h-4 fill-[#F5C518] text-[#F5C518]" />
                               <span className="font-bold text-[#333333]">{coach.calculatedRating}</span>
                             </div>
                             <span className="text-sm text-[#666666]">
-                              ({coach.feedbackCount})
+                              {coach.feedbackCount} {coach.feedbackCount === 1 ? 'review' : 'reviews'}
                             </span>
                           </div>
                         </div>
