@@ -5,10 +5,17 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 export function Header() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showSignInPopup, setShowSignInPopup] = useState(false);
+  const [showMobileSignInPopup, setShowMobileSignInPopup] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
 
   const handleLogout = async () => {
@@ -78,11 +85,32 @@ export function Header() {
               </Link>
             </>
           )}
-          <Link href="/rate-coach">
-            <button className="px-6 py-2.5 rounded-lg text-sm font-bold btn-primary-yellow shadow-lg shadow-yellow-500/20">
-              Write a Review
-            </button>
-          </Link>
+          {isAuthenticated ? (
+            <Link href="/rate-coach">
+              <button className="px-6 py-2.5 rounded-lg text-sm font-bold btn-primary-yellow shadow-lg shadow-yellow-500/20">
+                Write a Review
+              </button>
+            </Link>
+          ) : (
+            <Popover open={showSignInPopup} onOpenChange={setShowSignInPopup}>
+              <PopoverTrigger asChild>
+                <button 
+                  onClick={() => setShowSignInPopup(true)}
+                  className="px-6 py-2.5 rounded-lg text-sm font-bold btn-primary-yellow shadow-lg shadow-yellow-500/20"
+                  data-testid="button-header-write-review"
+                >
+                  Write a Review
+                </button>
+              </PopoverTrigger>
+              <PopoverContent 
+                className="w-auto px-4 py-2 text-sm font-medium text-white border-0"
+                style={{ backgroundColor: '#8B4513' }}
+                sideOffset={8}
+              >
+                Please Sign-in to Rate your Coach
+              </PopoverContent>
+            </Popover>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -142,11 +170,31 @@ export function Header() {
                   </Link>
                 </>
               )}
-              <Link href="/rate-coach" onClick={() => setIsMobileMenuOpen(false)}>
-                <button className="w-full py-3 rounded-lg text-sm font-bold btn-primary-yellow">
-                  Write a Review
-                </button>
-              </Link>
+              {isAuthenticated ? (
+                <Link href="/rate-coach" onClick={() => setIsMobileMenuOpen(false)}>
+                  <button className="w-full py-3 rounded-lg text-sm font-bold btn-primary-yellow">
+                    Write a Review
+                  </button>
+                </Link>
+              ) : (
+                <Popover open={showMobileSignInPopup} onOpenChange={setShowMobileSignInPopup}>
+                  <PopoverTrigger asChild>
+                    <button 
+                      onClick={() => setShowMobileSignInPopup(true)}
+                      className="w-full py-3 rounded-lg text-sm font-bold btn-primary-yellow"
+                    >
+                      Write a Review
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent 
+                    className="w-auto px-4 py-2 text-sm font-medium text-white border-0"
+                    style={{ backgroundColor: '#8B4513' }}
+                    sideOffset={8}
+                  >
+                    Please Sign-in to Rate your Coach
+                  </PopoverContent>
+                </Popover>
+              )}
             </div>
           </motion.div>
         )}
