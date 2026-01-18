@@ -1,76 +1,88 @@
+import { useState } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { useCoach, useCreateReview } from "@/hooks/use-coaches";
+import { useCoach } from "@/hooks/use-coaches";
 import { Star, Share2, Flag, ArrowLeft, User } from "lucide-react";
-import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { insertReviewSchema } from "@shared/schema";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-// Form schema for review - authorName is set server-side from logged in user
-const reviewFormSchema = z.object({
-  rating: z.coerce.number().min(1).max(5),
-  coachId: z.coerce.number(),
-  comment: z.string().min(1, "Please write a review"),
-});
+interface ApprovedReview {
+  id: number;
+  coachName: string;
+  ratingResponseTime: number | null;
+  ratingKnowledge: number | null;
+  ratingResults: number | null;
+  ratingCommunication: number | null;
+  communicationStyle: string | null;
+  comment: string;
+  authorName: string;
+  createdAt: string | null;
+}
 
 export default function CoachProfile() {
   const params = useParams();
   const id = Number(params.id);
   const { data: coach, isLoading } = useCoach(id);
-  const { mutate: createReview, isPending } = useCreateReview();
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [showSignInPopup, setShowSignInPopup] = useState(false);
-  
-  const canReview = isAuthenticated && user?.isAthlete;
 
-  const form = useForm({
-    resolver: zodResolver(reviewFormSchema),
-    defaultValues: {
-      coachId: id,
-      rating: 5,
-      comment: "",
+  const { data: approvedReviews, isLoading: reviewsLoading } = useQuery<ApprovedReview[]>({
+    queryKey: ["/api/reviews", coach?.name],
+    queryFn: async () => {
+      if (!coach?.name) return [];
+      const res = await fetch(`/api/reviews/coach/${encodeURIComponent(coach.name)}`);
+      if (!res.ok) throw new Error("Failed to fetch reviews");
+      return res.json();
     },
+    enabled: !!coach?.name,
   });
 
-  const onSubmit = (data: z.infer<typeof reviewFormSchema>) => {
-    createReview(data, {
-      onSuccess: () => {
-        setIsDialogOpen(false);
-        form.reset();
-        toast({
-          title: "Review Submitted",
-          description: "Thank you for your feedback!",
-          className: "bg-green-50 border-green-200 text-green-900",
-        });
-      },
-      onError: (err) => {
-        toast({
-          title: "Error",
-          description: err.message,
-          variant: "destructive",
-        });
-      },
-    });
+  const calculateAverageRating = (review: ApprovedReview) => {
+    const ratings = [
+      review.ratingResponseTime,
+      review.ratingKnowledge,
+      review.ratingResults,
+      review.ratingCommunication,
+    ].filter((r): r is number => r !== null);
+    if (ratings.length === 0) return 0;
+    return Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length);
+  };
+
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return "Unknown";
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Yesterday";
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    return date.toLocaleDateString();
+  };
+
+  const handleWriteReview = () => {
+    if (!isAuthenticated) {
+      return;
+    }
+    if (!user?.isAthlete) {
+      toast({
+        title: "Athletes Only",
+        description: "Only athletes can submit reviews for coaches",
+        variant: "destructive",
+      });
+      return;
+    }
+    navigate("/rate");
   };
 
   if (isLoading) {
@@ -165,62 +177,14 @@ export default function CoachProfile() {
                         <p className="text-xs text-[#666666]">{coach.reviewCount} total reviews</p>
                       </div>
                       
-                      {canReview ? (
-                        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                          <DialogTrigger asChild>
-                            <button 
-                              className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
-                              data-testid="button-write-review"
-                            >
-                              Write a Review
-                            </button>
-                          </DialogTrigger>
-                          <DialogContent className="sm:max-w-md bg-white">
-                            <DialogHeader>
-                              <DialogTitle>Rate {coach.name}</DialogTitle>
-                            </DialogHeader>
-                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
-                                <div className="flex gap-2">
-                                  {[1, 2, 3, 4, 5].map((star) => (
-                                    <button
-                                      key={star}
-                                      type="button"
-                                      onClick={() => form.setValue("rating", star)}
-                                      className={`p-1 rounded transition-transform hover:scale-110 ${
-                                        form.watch("rating") >= star ? "text-[#F5C518]" : "text-gray-200"
-                                      }`}
-                                      data-testid={`button-rating-${star}`}
-                                    >
-                                      <Star className="w-8 h-8 fill-current" />
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Your Review</label>
-                                <textarea 
-                                  {...form.register("comment")}
-                                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none h-32 resize-none"
-                                  placeholder="Share your experience..."
-                                  required
-                                  data-testid="input-review-comment"
-                                />
-                              </div>
-
-                              <button 
-                                type="submit" 
-                                disabled={isPending}
-                                className="w-full btn-primary-yellow py-3 rounded-lg font-bold mt-2 disabled:opacity-50"
-                                data-testid="button-submit-review"
-                              >
-                                {isPending ? "Submitting..." : "Submit Review"}
-                              </button>
-                            </form>
-                          </DialogContent>
-                        </Dialog>
+                      {isAuthenticated && user?.isAthlete ? (
+                        <button 
+                          onClick={handleWriteReview}
+                          className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
+                          data-testid="button-write-review"
+                        >
+                          Write a Review
+                        </button>
                       ) : !isAuthenticated ? (
                         <Popover open={showSignInPopup} onOpenChange={setShowSignInPopup}>
                           <PopoverTrigger asChild>
@@ -242,13 +206,7 @@ export default function CoachProfile() {
                         </Popover>
                       ) : (
                         <button 
-                          onClick={() => {
-                            toast({
-                              title: "Athletes Only",
-                              description: "Only athletes can submit reviews for coaches",
-                              variant: "destructive",
-                            });
-                          }}
+                          onClick={handleWriteReview}
                           className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
                           data-testid="button-write-review"
                         >
@@ -275,31 +233,57 @@ export default function CoachProfile() {
               </section>
 
               <section className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm">
-                <h3 className="text-xl font-bold text-[#202020] mb-6">Recent Reviews</h3>
-                {/* Mock reviews - in real app, fetch these */}
-                <div className="space-y-6">
-                  {[1, 2].map((i) => (
-                    <div key={i} className="pb-6 border-b border-gray-50 last:border-0 last:pb-0">
-                      <div className="flex justify-between items-start mb-2">
-                        <div className="font-bold text-[#333333]">Alex Thompson</div>
-                        <span className="text-xs text-gray-400">2 days ago</span>
-                      </div>
-                      <div className="flex text-[#F5C518] mb-2 text-sm">
-                        {"★★★★★".split("").map((s, idx) => <span key={idx}>{s}</span>)}
-                      </div>
-                      <p className="text-[#666666] text-sm leading-relaxed">
-                        Fantastic coaching style! Really helped me improve my form in just a few sessions. 
-                        Highly recommend to anyone looking to level up.
-                      </p>
-                    </div>
-                  ))}
-                  
-                  <div className="pt-2">
-                    <button className="text-[#F5C518] font-semibold text-sm hover:underline">
-                      View all {coach.reviewCount} reviews
-                    </button>
+                <h3 className="text-xl font-bold text-[#202020] mb-6">
+                  Reviews {approvedReviews && approvedReviews.length > 0 && `(${approvedReviews.length})`}
+                </h3>
+                {reviewsLoading ? (
+                  <div className="flex justify-center py-6">
+                    <div className="w-6 h-6 border-4 border-[#F5C518] border-t-transparent rounded-full animate-spin" />
                   </div>
-                </div>
+                ) : !approvedReviews || approvedReviews.length === 0 ? (
+                  <p className="text-[#666666] text-center py-6">
+                    No reviews yet. Be the first to rate this coach!
+                  </p>
+                ) : (
+                  <div className="space-y-6">
+                    {approvedReviews.slice(0, 5).map((review) => (
+                      <div key={review.id} className="pb-6 border-b border-gray-50 last:border-0 last:pb-0" data-testid={`review-${review.id}`}>
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="font-bold text-[#333333]">{review.authorName}</div>
+                          <span className="text-xs text-gray-400">{formatDate(review.createdAt)}</span>
+                        </div>
+                        <div className="flex text-[#F5C518] mb-2 text-sm">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star 
+                              key={star} 
+                              className={`w-4 h-4 ${star <= calculateAverageRating(review) ? "fill-current" : "text-gray-200"}`} 
+                            />
+                          ))}
+                        </div>
+                        {review.communicationStyle && (
+                          <div className="flex flex-wrap gap-1 mb-2">
+                            {review.communicationStyle.split(", ").map((style, idx) => (
+                              <span key={idx} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                                {style}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <p className="text-[#666666] text-sm leading-relaxed">
+                          {review.comment}
+                        </p>
+                      </div>
+                    ))}
+                    
+                    {approvedReviews.length > 5 && (
+                      <div className="pt-2">
+                        <button className="text-[#F5C518] font-semibold text-sm hover:underline">
+                          View all {approvedReviews.length} reviews
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
             </div>
 

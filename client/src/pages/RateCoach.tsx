@@ -140,6 +140,9 @@ export default function RateCoach() {
     if (!proofFile) {
       newErrors.proofFile = "Proof of coaching is required";
     }
+    if (proofFile && !uploadedProofUrl) {
+      newErrors.proofFile = "Please wait for file upload to complete";
+    }
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

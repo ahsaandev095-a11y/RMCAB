@@ -22,6 +22,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Auth} />
       <Route path="/rate-coach" component={RateCoach} />
+      <Route path="/rate" component={RateCoach} />
       <Route path="/andrewadmin" component={AdminDashboard} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
