@@ -1,22 +1,22 @@
-import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   instagram: text("instagram"),
   profilePicture: text("profile_picture"),
-  isAthlete: boolean("is_athlete").default(false),
-  isCoach: boolean("is_coach").default(false),
+  isAthlete: integer("is_athlete", { mode: "boolean" }).default(false),
+  isCoach: integer("is_coach", { mode: "boolean" }).default(false),
   role: text("role").default("user"),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
 
-export const coaches = pgTable("coaches", {
-  id: serial("id").primaryKey(),
+export const coaches = sqliteTable("coaches", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("user_id").references(() => users.id),
   name: text("name").notNull(),
   sport: text("sport").notNull(),
@@ -27,8 +27,8 @@ export const coaches = pgTable("coaches", {
   reviewCount: integer("review_count").default(0),
 });
 
-export const reviews = pgTable("reviews", {
-  id: serial("id").primaryKey(),
+export const reviews = sqliteTable("reviews", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   coachId: integer("coach_id"),
   userId: integer("user_id").references(() => users.id),
   coachName: text("coach_name").notNull(),
@@ -46,7 +46,7 @@ export const reviews = pgTable("reviews", {
   authorName: text("author_name").notNull(),
   proofUrl: text("proof_url"),
   status: text("status").default("pending"),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
