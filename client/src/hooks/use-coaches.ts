@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, buildUrl, type InsertReview } from "@shared/routes";
+import { api, buildUrl } from "@shared/routes";
+import type { InsertReview } from "@shared/schema";
 
 // ============================================
 // COACHES HOOKS
