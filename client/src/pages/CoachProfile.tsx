@@ -17,6 +17,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 // Form schema for review - authorName is set server-side from logged in user
 const reviewFormSchema = z.object({
@@ -34,6 +39,7 @@ export default function CoachProfile() {
   const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [showSignInPopup, setShowSignInPopup] = useState(false);
   
   const canReview = isAuthenticated && user?.isAthlete;
 
@@ -215,22 +221,33 @@ export default function CoachProfile() {
                             </form>
                           </DialogContent>
                         </Dialog>
+                      ) : !isAuthenticated ? (
+                        <Popover open={showSignInPopup} onOpenChange={setShowSignInPopup}>
+                          <PopoverTrigger asChild>
+                            <button 
+                              onClick={() => setShowSignInPopup(true)}
+                              className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
+                              data-testid="button-write-review"
+                            >
+                              Write a Review
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent 
+                            className="w-auto px-4 py-2 text-sm font-medium text-white border-0"
+                            style={{ backgroundColor: '#8B4513' }}
+                            sideOffset={8}
+                          >
+                            Please Sign-in to Rate your Coach
+                          </PopoverContent>
+                        </Popover>
                       ) : (
                         <button 
                           onClick={() => {
-                            if (!isAuthenticated) {
-                              toast({
-                                title: "Login Required",
-                                description: "Please sign in to write a review",
-                              });
-                              navigate("/login");
-                            } else if (user && !user.isAthlete) {
-                              toast({
-                                title: "Athletes Only",
-                                description: "Only athletes can submit reviews for coaches",
-                                variant: "destructive",
-                              });
-                            }
+                            toast({
+                              title: "Athletes Only",
+                              description: "Only athletes can submit reviews for coaches",
+                              variant: "destructive",
+                            });
                           }}
                           className="btn-primary-yellow px-6 py-3 rounded-lg text-sm font-bold shadow-lg shadow-yellow-500/10"
                           data-testid="button-write-review"
