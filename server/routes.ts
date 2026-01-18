@@ -4,11 +4,14 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import bcrypt from "bcrypt";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  
+  registerObjectStorageRoutes(app);
   
   app.get(api.coaches.list.path, async (req, res) => {
     const search = req.query.search as string | undefined;
@@ -61,12 +64,17 @@ export async function registerRoutes(
 
       const hashedPassword = await bcrypt.hash(input.password, 10);
       
+      let validatedProfilePicture: string | null = null;
+      if (input.profilePicture && input.profilePicture.startsWith('/objects/uploads/')) {
+        validatedProfilePicture = input.profilePicture;
+      }
+      
       const user = await storage.createUser({
         name: input.name,
         email: input.email,
         password: hashedPassword,
         instagram: input.instagram || null,
-        profilePicture: null,
+        profilePicture: validatedProfilePicture,
         isAthlete: input.isAthlete,
         isCoach: input.isCoach,
       });
@@ -77,7 +85,7 @@ export async function registerRoutes(
           name: user.name,
           sport: "General",
           instagram: user.instagram,
-          imageUrl: null,
+          imageUrl: validatedProfilePicture,
         });
       }
 

@@ -19,6 +19,7 @@ export const registerInputSchema = z.object({
   email: z.string().email("Please enter a valid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   instagram: z.string().optional(),
+  profilePicture: z.string().optional(),
   isAthlete: z.boolean().default(false),
   isCoach: z.boolean().default(false),
   verificationAnswer: z.string().min(1, "Verification answer is required"),

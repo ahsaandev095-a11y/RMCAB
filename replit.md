@@ -63,6 +63,11 @@ Custom design tokens defined in CSS variables:
 - Typography: Montserrat font family
 - Custom button styles for primary actions (Write a Review, Sign in, Register)
 
+### File Storage
+- **Object Storage**: Replit's built-in cloud storage for profile pictures
+- **Upload Flow**: Files uploaded via presigned URLs directly to cloud storage
+- **Serving**: Uploaded images served from `/objects/uploads/:id` endpoint
+
 ## External Dependencies
 
 ### Database

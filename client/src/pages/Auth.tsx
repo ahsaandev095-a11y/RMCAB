@@ -4,6 +4,7 @@ import logo from "@assets/Logo_1768734204427.jpeg";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useUpload } from "@/hooks/use-upload";
 
 export default function Auth() {
   const [location, setLocation] = useLocation();
@@ -23,6 +24,12 @@ export default function Auth() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [uploadedImagePath, setUploadedImagePath] = useState<string | null>(null);
+  const { uploadFile, isUploading } = useUpload({
+    onSuccess: (response) => {
+      setUploadedImagePath(response.objectPath);
+    },
+  });
 
   const registerMutation = useMutation({
     mutationFn: async (data: {
@@ -30,6 +37,7 @@ export default function Auth() {
       email: string;
       password: string;
       instagram?: string;
+      profilePicture?: string;
       isAthlete: boolean;
       isCoach: boolean;
       verificationAnswer: string;
@@ -61,12 +69,17 @@ export default function Auth() {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setFormData((prev) => ({ ...prev, profilePicture: file }));
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
+      
+      const result = await uploadFile(file);
+      if (result) {
+        setUploadedImagePath(result.objectPath);
+      }
     }
   };
 
@@ -109,6 +122,7 @@ export default function Auth() {
           email: formData.email,
           password: formData.password,
           instagram: formData.instagram || undefined,
+          profilePicture: uploadedImagePath || undefined,
           isAthlete: formData.isAthlete,
           isCoach: formData.isCoach,
           verificationAnswer: formData.verificationAnswer,
@@ -237,13 +251,14 @@ export default function Auth() {
                   )}
                   <label className="cursor-pointer" data-testid="input-profile-picture">
                     <div className="px-4 py-2 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 transition-colors text-sm font-medium text-[#333333]">
-                      {previewUrl ? "Change Photo" : "Upload Photo"}
+                      {isUploading ? "Uploading..." : previewUrl ? "Change Photo" : "Upload Photo"}
                     </div>
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleFileChange}
                       className="hidden"
+                      disabled={isUploading}
                     />
                   </label>
                 </div>
@@ -287,11 +302,11 @@ export default function Auth() {
 
             <button
               type="submit"
-              disabled={registerMutation.isPending}
+              disabled={registerMutation.isPending || isUploading}
               className="w-full btn-primary-yellow py-3.5 rounded-lg font-bold text-base shadow-lg shadow-yellow-500/20 mt-4 disabled:opacity-60"
               data-testid="button-submit"
             >
-              {registerMutation.isPending ? "Creating Account..." : isRegister ? "Create Account" : "Sign In"}
+              {registerMutation.isPending ? "Creating Account..." : isUploading ? "Uploading Image..." : isRegister ? "Create Account" : "Sign In"}
             </button>
 
             {!isRegister && (
