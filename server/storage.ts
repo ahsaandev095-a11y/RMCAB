@@ -1,38 +1,43 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  coaches,
+  reviews,
+  type InsertCoach,
+  type InsertReview,
+  type Coach,
+  type Review
+} from "@shared/schema";
+import { eq, like } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getCoaches(search?: string): Promise<Coach[]>;
+  getCoach(id: number): Promise<Coach | undefined>;
+  createReview(review: InsertReview): Promise<Review>;
+  createCoach(coach: InsertCoach): Promise<Coach>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getCoaches(search?: string): Promise<Coach[]> {
+    if (search) {
+      return await db.select().from(coaches).where(like(coaches.name, `%${search}%`));
+    }
+    return await db.select().from(coaches);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getCoach(id: number): Promise<Coach | undefined> {
+    const [coach] = await db.select().from(coaches).where(eq(coaches.id, id));
+    return coach;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createReview(insertReview: InsertReview): Promise<Review> {
+    const [review] = await db.insert(reviews).values(insertReview).returning();
+    return review;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createCoach(insertCoach: InsertCoach): Promise<Coach> {
+    const [coach] = await db.insert(coaches).values(insertCoach).returning();
+    return coach;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
