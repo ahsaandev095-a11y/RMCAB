@@ -10,10 +10,10 @@ export default function Home() {
 
   // Mock featured coaches if DB is empty to show UI
   const displayCoaches = coaches && coaches.length > 0 ? coaches : [
-    { id: 1, name: "Sarah Johnson", sport: "Tennis", rating: 5, reviewCount: 42, imageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&q=80&w=400" },
-    { id: 2, name: "Mike Chen", sport: "Weightlifting", rating: 4, reviewCount: 15, imageUrl: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=400" },
-    { id: 3, name: "Jessica Davis", sport: "Swimming", rating: 5, reviewCount: 89, imageUrl: "https://images.unsplash.com/photo-1600091106755-d5f02128e6aa?auto=format&fit=crop&q=80&w=400" },
-    { id: 4, name: "David Wilson", sport: "Basketball", rating: 4, reviewCount: 23, imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400" }
+    { id: 1, name: "Sarah Johnson", sport: "Tennis", instagram: "sarahj_tennis", rating: 5, reviewCount: 42, imageUrl: null },
+    { id: 2, name: "Mike Chen", sport: "Weightlifting", instagram: "mikechen_fit", rating: 4, reviewCount: 15, imageUrl: null },
+    { id: 3, name: "Jessica Davis", sport: "Swimming", instagram: "jess_swims", rating: 5, reviewCount: 89, imageUrl: null },
+    { id: 4, name: "David Wilson", sport: "Basketball", instagram: "dwilson_hoops", rating: 4, reviewCount: 23, imageUrl: null }
   ];
 
   return (

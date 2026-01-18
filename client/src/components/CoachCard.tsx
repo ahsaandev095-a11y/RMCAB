@@ -1,5 +1,7 @@
 import { Link } from "wouter";
 import { Star, Instagram } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import type { Coach } from "@shared/schema";
 
 interface CoachCardProps {
@@ -8,13 +10,13 @@ interface CoachCardProps {
 
 export function CoachCard({ coach }: CoachCardProps) {
   return (
-    <div 
-      className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden group"
+    <Card 
+      className="hover:shadow-lg transition-shadow duration-200 overflow-visible"
       data-testid={`card-coach-${coach.id}`}
     >
-      <div className="p-5">
+      <CardContent className="p-5">
         <h3 
-          className="text-lg font-bold text-[#202020] mb-2 group-hover:text-[#F5C518] transition-colors"
+          className="text-lg font-bold text-[#202020] mb-2"
           data-testid={`text-coach-name-${coach.id}`}
         >
           {coach.name}
@@ -27,7 +29,7 @@ export function CoachCard({ coach }: CoachCardProps) {
           </div>
         )}
         
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-4" data-testid={`text-stats-${coach.id}`}>
           <div className="flex items-center gap-1 text-[#F5C518]">
             <Star className="w-4 h-4 fill-current" />
             <span className="font-bold text-[#333333]" data-testid={`text-rating-${coach.id}`}>{coach.rating || 0}</span>
@@ -39,14 +41,14 @@ export function CoachCard({ coach }: CoachCardProps) {
         </div>
         
         <Link href={`/coach/${coach.id}`}>
-          <button 
-            className="w-full btn-primary-yellow py-2.5 rounded-md text-sm font-bold"
+          <Button 
+            className="w-full bg-[#F5C518] text-[#111111] font-bold border-[#F5C518]"
             data-testid={`button-view-profile-${coach.id}`}
           >
             View Profile
-          </button>
+          </Button>
         </Link>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

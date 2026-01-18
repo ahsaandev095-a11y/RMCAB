@@ -2,7 +2,7 @@ import { useParams, Link } from "wouter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useCoach, useCreateReview } from "@/hooks/use-coaches";
-import { Star, MapPin, Share2, Flag, ArrowLeft } from "lucide-react";
+import { Star, Share2, Flag, ArrowLeft, User } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -120,7 +120,9 @@ export default function CoachProfile() {
                   {coach.imageUrl ? (
                     <img src={coach.imageUrl} alt={coach.name} className="w-full h-full object-cover rounded-lg bg-gray-100" />
                   ) : (
-                    <div className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center text-4xl">🏅</div>
+                    <div className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center">
+                      <User className="w-16 h-16 text-gray-400" />
+                    </div>
                   )}
                 </div>
                 
@@ -129,13 +131,17 @@ export default function CoachProfile() {
                     <div>
                       <h1 className="text-3xl font-extrabold text-[#202020] mb-2">{coach.name}</h1>
                       <div className="flex items-center gap-4 text-sm text-[#666666] mb-3">
-                        <span className="bg-gray-100 px-3 py-1 rounded-full font-semibold text-[#333333] border border-gray-200">
-                          {coach.sport}
+                        <span className="font-medium text-[#333333]">
+                          {coach.sport} Coach
                         </span>
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-4 h-4" />
-                          Online & In-person
-                        </span>
+                        {coach.instagram && (
+                          <>
+                            <span className="text-gray-300">|</span>
+                            <span className="flex items-center gap-1">
+                              @{coach.instagram.replace('@', '')}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                     
