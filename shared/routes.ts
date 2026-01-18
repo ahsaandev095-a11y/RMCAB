@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertCoachSchema, insertReviewSchema, coaches, reviews } from './schema';
+import { insertCoachSchema, insertReviewSchema, insertUserSchema, coaches, reviews, users } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -13,6 +13,16 @@ export const errorSchemas = {
     message: z.string(),
   }),
 };
+
+export const registerInputSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Please enter a valid email"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  instagram: z.string().optional(),
+  isAthlete: z.boolean().default(false),
+  isCoach: z.boolean().default(false),
+  verificationAnswer: z.string().min(1, "Verification answer is required"),
+});
 
 export const api = {
   coaches: {
@@ -42,6 +52,23 @@ export const api = {
       input: insertReviewSchema,
       responses: {
         201: z.custom<typeof reviews.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+  },
+  auth: {
+    register: {
+      method: 'POST' as const,
+      path: '/api/auth/register',
+      input: registerInputSchema,
+      responses: {
+        201: z.object({
+          id: z.number(),
+          name: z.string(),
+          email: z.string(),
+          isAthlete: z.boolean(),
+          isCoach: z.boolean(),
+        }),
         400: errorSchemas.validation,
       },
     },

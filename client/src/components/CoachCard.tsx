@@ -1,7 +1,8 @@
 import { Link } from "wouter";
-import { Star, Instagram } from "lucide-react";
+import { Star, Instagram, User } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import type { Coach } from "@shared/schema";
 
 interface CoachCardProps {
@@ -9,25 +10,45 @@ interface CoachCardProps {
 }
 
 export function CoachCard({ coach }: CoachCardProps) {
+  const initials = coach.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
   return (
     <Card 
       className="hover:shadow-lg transition-shadow duration-200 overflow-visible"
       data-testid={`card-coach-${coach.id}`}
     >
       <CardContent className="p-5">
-        <h3 
-          className="text-lg font-bold text-[#202020] mb-2"
-          data-testid={`text-coach-name-${coach.id}`}
-        >
-          {coach.name}
-        </h3>
-        
-        {coach.instagram && (
-          <div className="flex items-center gap-1.5 text-[#666666] text-sm mb-3" data-testid={`text-instagram-${coach.id}`}>
-            <Instagram className="w-4 h-4" />
-            <span>@{coach.instagram.replace('@', '')}</span>
+        <div className="flex items-start gap-4 mb-4">
+          <Avatar className="w-14 h-14 border-2 border-gray-100" data-testid={`avatar-coach-${coach.id}`}>
+            {coach.imageUrl ? (
+              <AvatarImage src={coach.imageUrl} alt={coach.name} data-testid={`img-coach-${coach.id}`} />
+            ) : null}
+            <AvatarFallback className="bg-[#202020] text-white text-lg font-bold">
+              {initials || <User className="w-6 h-6" />}
+            </AvatarFallback>
+          </Avatar>
+          
+          <div className="flex-1 min-w-0">
+            <h3 
+              className="text-lg font-bold text-[#202020] truncate"
+              data-testid={`text-coach-name-${coach.id}`}
+            >
+              {coach.name}
+            </h3>
+            
+            {coach.instagram && (
+              <div className="flex items-center gap-1.5 text-[#666666] text-sm" data-testid={`text-instagram-${coach.id}`}>
+                <Instagram className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate">@{coach.instagram.replace('@', '')}</span>
+              </div>
+            )}
           </div>
-        )}
+        </div>
         
         <div className="flex items-center gap-3 mb-4" data-testid={`text-stats-${coach.id}`}>
           <div className="flex items-center gap-1 text-[#F5C518]">

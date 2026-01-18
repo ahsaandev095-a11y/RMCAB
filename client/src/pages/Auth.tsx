@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import logo from "@assets/Logo_1768734204427.jpeg";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Auth() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const isRegister = location === "/register";
   const { toast } = useToast();
 
@@ -21,6 +23,36 @@ export default function Auth() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: {
+      name: string;
+      email: string;
+      password: string;
+      instagram?: string;
+      isAthlete: boolean;
+      isCoach: boolean;
+      verificationAnswer: string;
+    }) => {
+      const response = await apiRequest("POST", "/api/auth/register", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Registration Successful",
+        description: "Your account has been created! You can now sign in.",
+        className: "bg-green-50 border-green-200 text-green-900",
+      });
+      setLocation("/login");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Registration Failed",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -67,14 +99,19 @@ export default function Auth() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (isRegister) {
       if (validateForm()) {
-        toast({
-          title: "Registration Successful",
-          description: "Your account has been created. Backend integration coming soon!",
+        registerMutation.mutate({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          instagram: formData.instagram || undefined,
+          isAthlete: formData.isAthlete,
+          isCoach: formData.isCoach,
+          verificationAnswer: formData.verificationAnswer,
         });
       }
     } else {
@@ -250,10 +287,11 @@ export default function Auth() {
 
             <button
               type="submit"
-              className="w-full btn-primary-yellow py-3.5 rounded-lg font-bold text-base shadow-lg shadow-yellow-500/20 mt-4"
+              disabled={registerMutation.isPending}
+              className="w-full btn-primary-yellow py-3.5 rounded-lg font-bold text-base shadow-lg shadow-yellow-500/20 mt-4 disabled:opacity-60"
               data-testid="button-submit"
             >
-              {isRegister ? "Create Account" : "Sign In"}
+              {registerMutation.isPending ? "Creating Account..." : isRegister ? "Create Account" : "Sign In"}
             </button>
 
             {!isRegister && (
