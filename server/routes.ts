@@ -51,9 +51,22 @@ export async function registerRoutes(
       const input = api.reviews.create.input.parse(req.body);
       
       const reviewData = {
-        ...input,
+        coachName: input.coachName,
+        coachInstagram: input.coachInstagram || null,
+        coachEmail: input.coachEmail || null,
+        coachPhone: input.coachPhone || null,
+        coachWhatsapp: input.coachWhatsapp || null,
+        coachingPlatform: input.coachingPlatform || null,
+        ratingResponseTime: input.ratingResponseTime || null,
+        ratingKnowledge: input.ratingKnowledge || null,
+        ratingResults: input.ratingResults || null,
+        ratingCommunication: input.ratingCommunication || null,
+        communicationStyle: input.communicationStyle || null,
+        comment: input.comment,
+        proofUrl: input.proofUrl || null,
         authorName: user.name,
         userId: user.id,
+        status: 'pending',
       };
       
       const review = await storage.createReview(reviewData);
@@ -67,6 +80,15 @@ export async function registerRoutes(
       }
       throw err;
     }
+  });
+
+  app.get(api.reviews.getByCoachName.path, async (req, res) => {
+    const coachName = decodeURIComponent(req.params.coachName);
+    const approvedReviews = await storage.getApprovedReviewsByCoachName(coachName);
+    res.json(approvedReviews.map(r => ({
+      ...r,
+      createdAt: r.createdAt?.toISOString() ?? null,
+    })));
   });
 
   app.post(api.auth.register.path, async (req, res) => {

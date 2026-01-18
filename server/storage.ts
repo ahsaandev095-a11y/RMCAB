@@ -12,22 +12,23 @@ import {
 } from "@shared/schema";
 import { eq, like } from "drizzle-orm";
 
-export interface PendingReviewWithCoach {
+export interface PendingReview {
   id: number;
-  coachId: number;
-  rating: number;
+  coachName: string;
+  coachInstagram: string | null;
+  coachEmail: string | null;
+  coachPhone: string | null;
+  coachWhatsapp: string | null;
   ratingResponseTime: number | null;
   ratingKnowledge: number | null;
   ratingResults: number | null;
   ratingCommunication: number | null;
+  communicationStyle: string | null;
   comment: string;
   authorName: string;
   proofUrl: string | null;
   status: string | null;
   createdAt: Date | null;
-  coachName: string;
-  coachInstagram: string | null;
-  coachPhone: string | null;
 }
 
 export interface IStorage {
@@ -38,7 +39,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUser(id: number): Promise<User | undefined>;
-  getPendingReviews(): Promise<PendingReviewWithCoach[]>;
+  getPendingReviews(): Promise<PendingReview[]>;
+  getApprovedReviewsByCoachName(coachName: string): Promise<Review[]>;
   updateReviewStatus(id: number, status: string): Promise<Review | undefined>;
   getReview(id: number): Promise<Review | undefined>;
 }
@@ -81,29 +83,39 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getPendingReviews(): Promise<PendingReviewWithCoach[]> {
+  async getPendingReviews(): Promise<PendingReview[]> {
     const result = await db
       .select({
         id: reviews.id,
-        coachId: reviews.coachId,
-        rating: reviews.rating,
+        coachName: reviews.coachName,
+        coachInstagram: reviews.coachInstagram,
+        coachEmail: reviews.coachEmail,
+        coachPhone: reviews.coachPhone,
+        coachWhatsapp: reviews.coachWhatsapp,
         ratingResponseTime: reviews.ratingResponseTime,
         ratingKnowledge: reviews.ratingKnowledge,
         ratingResults: reviews.ratingResults,
         ratingCommunication: reviews.ratingCommunication,
+        communicationStyle: reviews.communicationStyle,
         comment: reviews.comment,
         authorName: reviews.authorName,
         proofUrl: reviews.proofUrl,
         status: reviews.status,
         createdAt: reviews.createdAt,
-        coachName: coaches.name,
-        coachInstagram: coaches.instagram,
-        coachPhone: coaches.phone,
       })
       .from(reviews)
-      .innerJoin(coaches, eq(reviews.coachId, coaches.id))
       .where(eq(reviews.status, 'pending'));
     return result;
+  }
+
+  async getApprovedReviewsByCoachName(coachName: string): Promise<Review[]> {
+    const result = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.status, 'approved'));
+    return result.filter(r => 
+      r.coachName?.toLowerCase().includes(coachName.toLowerCase())
+    );
   }
 
   async updateReviewStatus(id: number, status: string): Promise<Review | undefined> {
