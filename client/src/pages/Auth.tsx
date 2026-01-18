@@ -63,9 +63,18 @@ export default function Auth() {
   });
 
   const handleInputChange = (field: string, value: string | boolean) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (field === "isAthlete" && value === true) {
+      setFormData((prev) => ({ ...prev, isAthlete: true, isCoach: false }));
+    } else if (field === "isCoach" && value === true) {
+      setFormData((prev) => ({ ...prev, isAthlete: false, isCoach: true }));
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    }
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+    if (errors.role) {
+      setErrors((prev) => ({ ...prev, role: "" }));
     }
   };
 

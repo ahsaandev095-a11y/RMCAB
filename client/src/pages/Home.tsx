@@ -75,9 +75,6 @@ export default function Home() {
                    Claim Profile
                  </button>
                </Link>
-               <button className="px-8 py-4 rounded-lg bg-transparent border border-white/20 text-white font-bold text-lg hover:bg-white/10 transition-colors">
-                 Learn More
-               </button>
              </div>
            </div>
         </section>

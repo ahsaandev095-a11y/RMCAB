@@ -23,25 +23,13 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-gray-400">
               <li><Link href="/search" className="hover:text-[#F5C518] transition-colors">Find a Coach</Link></li>
               <li><Link href="/rate-coach" className="hover:text-[#F5C518] transition-colors">Write a Review</Link></li>
-              <li><Link href="/guidelines" className="hover:text-[#F5C518] transition-colors">Community Guidelines</Link></li>
             </ul>
           </div>
           
           <div>
-            <h4 className="font-bold mb-6 text-white">For Coaches</h4>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li><Link href="/register" className="hover:text-[#F5C518] transition-colors">Claim Profile</Link></li>
-              <li><Link href="/coach-resources" className="hover:text-[#F5C518] transition-colors">Resources</Link></li>
-              <li><Link href="/business" className="hover:text-[#F5C518] transition-colors">Business Solutions</Link></li>
-            </ul>
-          </div>
-          
-          <div>
-            <h4 className="font-bold mb-6 text-white">Company</h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li><Link href="/about" className="hover:text-[#F5C518] transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-[#F5C518] transition-colors">Contact</Link></li>
-              <li><Link href="/privacy" className="hover:text-[#F5C518] transition-colors">Privacy Policy</Link></li>
             </ul>
           </div>
         </div>
