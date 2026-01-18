@@ -11,6 +11,7 @@ export const users = pgTable("users", {
   profilePicture: text("profile_picture"),
   isAthlete: boolean("is_athlete").default(false),
   isCoach: boolean("is_coach").default(false),
+  role: text("role").default("user"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -20,6 +21,7 @@ export const coaches = pgTable("coaches", {
   name: text("name").notNull(),
   sport: text("sport").notNull(),
   instagram: text("instagram"),
+  phone: text("phone"),
   imageUrl: text("image_url"),
   rating: integer("rating").default(0),
   reviewCount: integer("review_count").default(0),
@@ -30,8 +32,14 @@ export const reviews = pgTable("reviews", {
   coachId: integer("coach_id").notNull(),
   userId: integer("user_id").references(() => users.id),
   rating: integer("rating").notNull(),
+  ratingResponseTime: integer("rating_response_time"),
+  ratingKnowledge: integer("rating_knowledge"),
+  ratingResults: integer("rating_results"),
+  ratingCommunication: integer("rating_communication"),
   comment: text("comment").notNull(),
   authorName: text("author_name").notNull(),
+  proofUrl: text("proof_url"),
+  status: text("status").default("pending"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
