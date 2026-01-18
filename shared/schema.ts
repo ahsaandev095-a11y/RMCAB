@@ -6,6 +6,7 @@ export const coaches = pgTable("coaches", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   sport: text("sport").notNull(),
+  instagram: text("instagram"),
   imageUrl: text("image_url"),
   rating: integer("rating").default(0),
   reviewCount: integer("review_count").default(0),
