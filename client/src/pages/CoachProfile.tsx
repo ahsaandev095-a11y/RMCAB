@@ -61,6 +61,49 @@ export default function CoachProfile() {
     return rating.toFixed(1);
   };
 
+  // Calculate overall coach rating from all approved reviews
+  // Formula: Sum of all category ratings / (Total feedbacks × 4)
+  const calculateOverallCoachRating = (): { rating: string; count: number } => {
+    if (!approvedReviews || approvedReviews.length === 0) {
+      return { rating: "0.0", count: 0 };
+    }
+    
+    let totalSum = 0;
+    let totalRatings = 0;
+    
+    approvedReviews.forEach((review) => {
+      if (review.ratingResponseTime !== null) {
+        totalSum += review.ratingResponseTime;
+        totalRatings++;
+      }
+      if (review.ratingKnowledge !== null) {
+        totalSum += review.ratingKnowledge;
+        totalRatings++;
+      }
+      if (review.ratingResults !== null) {
+        totalSum += review.ratingResults;
+        totalRatings++;
+      }
+      if (review.ratingCommunication !== null) {
+        totalSum += review.ratingCommunication;
+        totalRatings++;
+      }
+    });
+    
+    if (totalRatings === 0) {
+      return { rating: "0.0", count: approvedReviews.length };
+    }
+    
+    // Overall = Sum of all ratings / (number of feedbacks × 4)
+    const overallRating = totalSum / (approvedReviews.length * 4);
+    return { 
+      rating: overallRating.toFixed(1), 
+      count: approvedReviews.length 
+    };
+  };
+
+  const coachOverallRating = calculateOverallCoachRating();
+
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return "Unknown";
     const date = new Date(dateStr);
@@ -176,9 +219,9 @@ export default function CoachProfile() {
                       <div className="text-right hidden md:block">
                         <div className="flex items-center gap-1 text-[#F5C518] justify-end">
                           <Star className="w-5 h-5 fill-current" />
-                          <span className="text-2xl font-bold text-[#202020]">{coach.rating}</span>
+                          <span className="text-2xl font-bold text-[#202020]" data-testid="coach-overall-rating">{coachOverallRating.rating}</span>
                         </div>
-                        <p className="text-xs text-[#666666]">{coach.reviewCount} total reviews</p>
+                        <p className="text-xs text-[#666666]" data-testid="coach-feedback-count">{coachOverallRating.count} {coachOverallRating.count === 1 ? 'feedback' : 'feedbacks'}</p>
                       </div>
                       
                       {isAuthenticated && user?.isAthlete ? (
