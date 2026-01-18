@@ -220,14 +220,17 @@ export default function Auth() {
                   <label className="block text-sm font-medium text-[#333333] mb-1">
                     Instagram
                   </label>
-                  <input
-                    type="text"
-                    value={formData.instagram}
-                    onChange={(e) => handleInputChange("instagram", e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none transition-all"
-                    placeholder="@username"
-                    data-testid="input-instagram"
-                  />
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">@</span>
+                    <input
+                      type="text"
+                      value={formData.instagram}
+                      onChange={(e) => handleInputChange("instagram", e.target.value.replace(/^@/, ''))}
+                      className="w-full pl-8 pr-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none transition-all"
+                      placeholder="username"
+                      data-testid="input-instagram"
+                    />
+                  </div>
                 </div>
               </>
             )}
