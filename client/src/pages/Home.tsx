@@ -3,7 +3,6 @@ import { SearchHero } from "@/components/SearchHero";
 import { Footer } from "@/components/Footer";
 import { CoachCard } from "@/components/CoachCard";
 import { useCoaches } from "@/hooks/use-coaches";
-import { Trophy, TrendingUp, ShieldCheck } from "lucide-react";
 
 export default function Home() {
   const { data: coaches, isLoading } = useCoaches();
@@ -23,27 +22,6 @@ export default function Home() {
       <main className="flex-grow">
         <SearchHero />
         
-        {/* Features Section */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4 max-w-7xl">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                { icon: Trophy, title: "Top Rated Coaches", desc: "Find the best talent in your area based on verified athlete reviews." },
-                { icon: ShieldCheck, title: "Verified Reviews", desc: "We ensure every review comes from a real experience." },
-                { icon: TrendingUp, title: "Improve Your Game", desc: "Connect with mentors who have a proven track record of success." }
-              ].map((feature, i) => (
-                <div key={i} className="flex flex-col items-center text-center p-6 rounded-2xl hover:bg-gray-50 transition-colors">
-                  <div className="w-14 h-14 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center mb-4">
-                    <feature.icon className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-xl font-bold text-[#202020] mb-2">{feature.title}</h3>
-                  <p className="text-[#666666] leading-relaxed">{feature.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* Featured Coaches */}
         <section className="py-16 md:py-24 bg-gray-50 border-t border-gray-100">
           <div className="container mx-auto px-4 max-w-7xl">

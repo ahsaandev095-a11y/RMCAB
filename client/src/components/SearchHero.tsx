@@ -14,13 +14,8 @@ export function SearchHero() {
     }
   };
 
-  const popularSearches = [
-    "Fitness Coach", "Football Coach", "Personal Trainer", "Tennis Instructor"
-  ];
-
   return (
     <div className="relative py-16 md:py-24 lg:py-32 bg-[#F9F9F9] border-b border-black/5 overflow-hidden">
-      {/* Abstract Background Element */}
       <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-bl from-yellow-500/10 to-transparent pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-1/4 h-2/3 bg-gradient-to-tr from-gray-200/40 to-transparent pointer-events-none rounded-tr-[100px]" />
 
@@ -57,12 +52,13 @@ export function SearchHero() {
           </div>
           <input
             type="text"
-            placeholder="Search by coach name, sport, or location..."
+            placeholder="Search by coach name"
             className="w-full h-14 pl-12 pr-32 rounded-full border border-gray-200 shadow-sm 
                      focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/20 
                      text-lg transition-all duration-200 placeholder:text-gray-400"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            data-testid="input-search"
           />
           <div className="absolute top-1.5 right-1.5 bottom-1.5">
             <button 
@@ -70,6 +66,7 @@ export function SearchHero() {
               className="h-full px-8 rounded-full bg-[#F5C518] hover:bg-[#E6B800] 
                        text-[#111111] font-bold text-sm transition-all duration-200
                        hover:shadow-md active:scale-95"
+              data-testid="button-search"
             >
               Search
             </button>
@@ -80,30 +77,10 @@ export function SearchHero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-6 flex flex-wrap justify-center gap-3"
-        >
-          {popularSearches.map((term, i) => (
-            <button 
-              key={i}
-              onClick={() => {
-                setSearchTerm(term);
-                // Optional: auto-search on click
-              }}
-              className="text-sm text-[#666666] hover:text-[#F5C518] font-medium transition-colors cursor-pointer px-3 py-1 rounded-full hover:bg-white/80 border border-transparent hover:border-gray-200"
-            >
-              {term}
-            </button>
-          ))}
-        </motion.div>
-
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.6 }}
           className="mt-12 flex items-center gap-2 text-sm font-semibold text-[#333333] bg-white px-5 py-2 rounded-full shadow-sm border border-gray-100"
         >
-          <span className="flex text-[#F5C518]">★★★★★</span>
-          <span>Trusted by athletes across 1000+ sports</span>
+          <span className="flex text-[#F5C518]">*****</span>
+          <span>Trusted by athletes across 1000+ athletes</span>
         </motion.div>
       </div>
     </div>

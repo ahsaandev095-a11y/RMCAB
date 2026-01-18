@@ -46,13 +46,8 @@ export function Footer() {
           </div>
         </div>
         
-        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500">© 2024 Rate My Coach. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <a href="#" className="text-gray-500 hover:text-white transition-colors">Twitter</a>
-            <a href="#" className="text-gray-500 hover:text-white transition-colors">Instagram</a>
-            <a href="#" className="text-gray-500 hover:text-white transition-colors">LinkedIn</a>
-          </div>
+        <div className="pt-8 border-t border-white/10 flex justify-center">
+          <p className="text-xs text-gray-500">© 2026 Rate My Coach. All rights reserved.</p>
         </div>
       </div>
     </footer>
