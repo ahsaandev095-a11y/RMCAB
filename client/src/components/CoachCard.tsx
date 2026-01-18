@@ -3,10 +3,19 @@ import { Star, Instagram, User } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import type { Coach } from "@shared/schema";
+
+interface CoachWithRating {
+  id: number;
+  name: string;
+  sport: string;
+  instagram: string | null;
+  imageUrl: string | null;
+  calculatedRating: string;
+  feedbackCount: number;
+}
 
 interface CoachCardProps {
-  coach: Coach;
+  coach: CoachWithRating;
 }
 
 export function CoachCard({ coach }: CoachCardProps) {
@@ -53,11 +62,11 @@ export function CoachCard({ coach }: CoachCardProps) {
         <div className="flex items-center gap-3 mb-4" data-testid={`text-stats-${coach.id}`}>
           <div className="flex items-center gap-1 text-[#F5C518]">
             <Star className="w-4 h-4 fill-current" />
-            <span className="font-bold text-[#333333]" data-testid={`text-rating-${coach.id}`}>{coach.rating || 0}</span>
+            <span className="font-bold text-[#333333]" data-testid={`text-rating-${coach.id}`}>{coach.calculatedRating}</span>
           </div>
           <span className="text-gray-300">|</span>
           <span className="text-sm text-[#666666]" data-testid={`text-reviews-${coach.id}`}>
-            {coach.reviewCount || 0} reviews
+            {coach.feedbackCount} {coach.feedbackCount === 1 ? 'feedback' : 'feedbacks'}
           </span>
         </div>
         

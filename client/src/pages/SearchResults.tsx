@@ -2,8 +2,18 @@ import { useLocation } from "wouter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CoachCard } from "@/components/CoachCard";
-import { useCoaches } from "@/hooks/use-coaches";
+import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
+
+interface CoachWithRating {
+  id: number;
+  name: string;
+  sport: string;
+  instagram: string | null;
+  imageUrl: string | null;
+  calculatedRating: string;
+  feedbackCount: number;
+}
 
 export default function SearchResults() {
   const [location] = useLocation();
@@ -11,7 +21,17 @@ export default function SearchResults() {
   const searchParams = new URLSearchParams(window.location.search);
   const query = searchParams.get("q") || "";
   
-  const { data: coaches, isLoading } = useCoaches(query);
+  const { data: coaches, isLoading } = useQuery<CoachWithRating[]>({
+    queryKey: ["/api/coaches-with-ratings", query],
+    queryFn: async () => {
+      const url = query 
+        ? `/api/coaches-with-ratings?search=${encodeURIComponent(query)}`
+        : "/api/coaches-with-ratings";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch coaches");
+      return res.json();
+    },
+  });
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">

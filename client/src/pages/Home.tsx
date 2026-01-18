@@ -3,17 +3,29 @@ import { Header } from "@/components/Header";
 import { SearchHero } from "@/components/SearchHero";
 import { Footer } from "@/components/Footer";
 import { CoachCard } from "@/components/CoachCard";
-import { useCoaches } from "@/hooks/use-coaches";
+import { useQuery } from "@tanstack/react-query";
+
+interface CoachWithRating {
+  id: number;
+  name: string;
+  sport: string;
+  instagram: string | null;
+  imageUrl: string | null;
+  calculatedRating: string;
+  feedbackCount: number;
+}
 
 export default function Home() {
-  const { data: coaches, isLoading } = useCoaches();
+  const { data: coaches, isLoading } = useQuery<CoachWithRating[]>({
+    queryKey: ["/api/coaches-with-ratings"],
+  });
 
   // Mock featured coaches if DB is empty to show UI
   const displayCoaches = coaches && coaches.length > 0 ? coaches : [
-    { id: 1, name: "Sarah Johnson", sport: "Tennis", instagram: "sarahj_tennis", rating: 5, reviewCount: 42, imageUrl: null },
-    { id: 2, name: "Mike Chen", sport: "Weightlifting", instagram: "mikechen_fit", rating: 4, reviewCount: 15, imageUrl: null },
-    { id: 3, name: "Jessica Davis", sport: "Swimming", instagram: "jess_swims", rating: 5, reviewCount: 89, imageUrl: null },
-    { id: 4, name: "David Wilson", sport: "Basketball", instagram: "dwilson_hoops", rating: 4, reviewCount: 23, imageUrl: null }
+    { id: 1, name: "Sarah Johnson", sport: "Tennis", instagram: "sarahj_tennis", calculatedRating: "5.0", feedbackCount: 42, imageUrl: null },
+    { id: 2, name: "Mike Chen", sport: "Weightlifting", instagram: "mikechen_fit", calculatedRating: "4.0", feedbackCount: 15, imageUrl: null },
+    { id: 3, name: "Jessica Davis", sport: "Swimming", instagram: "jess_swims", calculatedRating: "5.0", feedbackCount: 89, imageUrl: null },
+    { id: 4, name: "David Wilson", sport: "Basketball", instagram: "dwilson_hoops", calculatedRating: "4.0", feedbackCount: 23, imageUrl: null }
   ];
 
   return (

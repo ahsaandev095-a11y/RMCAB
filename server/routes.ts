@@ -19,6 +19,13 @@ export async function registerRoutes(
     res.json(coaches);
   });
 
+  // Get coaches with calculated ratings from approved reviews
+  app.get("/api/coaches-with-ratings", async (req, res) => {
+    const search = req.query.search as string | undefined;
+    const coachesWithRatings = await storage.getCoachesWithRatings(search);
+    res.json(coachesWithRatings);
+  });
+
   app.get(api.coaches.get.path, async (req, res) => {
     const coach = await storage.getCoach(Number(req.params.id));
     if (!coach) {

@@ -31,9 +31,20 @@ export interface PendingReview {
   createdAt: Date | null;
 }
 
+export interface CoachWithRating {
+  id: number;
+  name: string;
+  sport: string;
+  instagram: string | null;
+  imageUrl: string | null;
+  calculatedRating: string;
+  feedbackCount: number;
+}
+
 export interface IStorage {
   getCoaches(search?: string): Promise<Coach[]>;
   getCoach(id: number): Promise<Coach | undefined>;
+  getCoachesWithRatings(search?: string): Promise<CoachWithRating[]>;
   createReview(review: InsertReview): Promise<Review>;
   createCoach(coach: InsertCoach): Promise<Coach>;
   createUser(user: InsertUser): Promise<User>;
@@ -56,6 +67,62 @@ export class DatabaseStorage implements IStorage {
   async getCoach(id: number): Promise<Coach | undefined> {
     const [coach] = await db.select().from(coaches).where(eq(coaches.id, id));
     return coach;
+  }
+
+  async getCoachesWithRatings(search?: string): Promise<CoachWithRating[]> {
+    // Get all coaches
+    let coachList: Coach[];
+    if (search) {
+      coachList = await db.select().from(coaches).where(like(coaches.name, `%${search}%`));
+    } else {
+      coachList = await db.select().from(coaches);
+    }
+
+    // Get all approved reviews
+    const approvedReviews = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.status, "approved"));
+
+    // Calculate ratings for each coach
+    return coachList.map((coach) => {
+      const coachReviews = approvedReviews.filter(
+        (r) => r.coachName && coach.name && r.coachName.toLowerCase() === coach.name.toLowerCase()
+      );
+
+      if (coachReviews.length === 0) {
+        return {
+          id: coach.id,
+          name: coach.name,
+          sport: coach.sport,
+          instagram: coach.instagram,
+          imageUrl: coach.imageUrl,
+          calculatedRating: "0.0",
+          feedbackCount: 0,
+        };
+      }
+
+      // Calculate: Sum of all ratings / (feedbacks × 4)
+      let totalSum = 0;
+      coachReviews.forEach((review) => {
+        if (review.ratingResponseTime !== null) totalSum += review.ratingResponseTime;
+        if (review.ratingKnowledge !== null) totalSum += review.ratingKnowledge;
+        if (review.ratingResults !== null) totalSum += review.ratingResults;
+        if (review.ratingCommunication !== null) totalSum += review.ratingCommunication;
+      });
+
+      const overallRating = totalSum / (coachReviews.length * 4);
+
+      return {
+        id: coach.id,
+        name: coach.name,
+        sport: coach.sport,
+        instagram: coach.instagram,
+        imageUrl: coach.imageUrl,
+        calculatedRating: overallRating.toFixed(1),
+        feedbackCount: coachReviews.length,
+      };
+    });
   }
 
   async createReview(insertReview: InsertReview): Promise<Review> {
