@@ -1,0 +1,376 @@
+import { useState } from "react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { Star, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+
+const communicationStyles = [
+  "Professional",
+  "Friendly", 
+  "Strict",
+  "Supportive",
+  "Poor communication",
+  "Unresponsive"
+];
+
+export default function RateCoach() {
+  const { toast } = useToast();
+  
+  const [coachName, setCoachName] = useState("");
+  const [coachInstagram, setCoachInstagram] = useState("");
+  const [coachEmail, setCoachEmail] = useState("");
+  const [coachPhone, setCoachPhone] = useState("");
+  const [coachWhatsApp, setCoachWhatsApp] = useState("");
+  const [coachingPlatform, setCoachingPlatform] = useState("");
+  
+  const [overallRating, setOverallRating] = useState(0);
+  const [responseTime, setResponseTime] = useState(0);
+  const [knowledge, setKnowledge] = useState(0);
+  const [results, setResults] = useState(0);
+  const [communication, setCommunication] = useState(0);
+  
+  const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
+  const [writtenReview, setWrittenReview] = useState("");
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const handleStyleToggle = (style: string) => {
+    setSelectedStyles(prev => 
+      prev.includes(style) 
+        ? prev.filter(s => s !== style)
+        : [...prev, style]
+    );
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+      if (validTypes.includes(file.type)) {
+        setProofFile(file);
+        setErrors(prev => ({ ...prev, proofFile: "" }));
+      } else {
+        setErrors(prev => ({ ...prev, proofFile: "Please upload a PDF, JPG, or PNG file" }));
+      }
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!coachName.trim()) {
+      newErrors.coachName = "Coach name is required";
+    }
+    if (overallRating === 0) {
+      newErrors.overallRating = "Please provide an overall rating";
+    }
+    if (!writtenReview.trim()) {
+      newErrors.writtenReview = "Please write your review";
+    }
+    if (!proofFile) {
+      newErrors.proofFile = "Proof of coaching is required";
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    if (proofFile) {
+      console.log("Uploaded file name:", proofFile.name);
+    }
+
+    toast({
+      title: "Review Submitted",
+      description: "Thank you for sharing your experience! Your review will help other athletes.",
+      className: "bg-green-50 border-green-200 text-green-900",
+    });
+
+    setCoachName("");
+    setCoachInstagram("");
+    setCoachEmail("");
+    setCoachPhone("");
+    setCoachWhatsApp("");
+    setCoachingPlatform("");
+    setOverallRating(0);
+    setResponseTime(0);
+    setKnowledge(0);
+    setResults(0);
+    setCommunication(0);
+    setSelectedStyles([]);
+    setWrittenReview("");
+    setProofFile(null);
+    setErrors({});
+  };
+
+  const StarRating = ({ 
+    value, 
+    onChange, 
+    label 
+  }: { 
+    value: number; 
+    onChange: (val: number) => void; 
+    label: string;
+  }) => (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-[#333333]">{label}</label>
+      <div className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            onClick={() => onChange(star)}
+            className={`p-0.5 transition-transform hover:scale-110 ${
+              value >= star ? "text-[#F5C518]" : "text-gray-300"
+            }`}
+            data-testid={`star-${label.toLowerCase().replace(/\s+/g, '-')}-${star}`}
+          >
+            <Star className="w-6 h-6 fill-current" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <Header />
+      
+      <main className="flex-grow py-8 md:py-12">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="mb-8">
+            <h1 className="text-3xl font-extrabold text-[#202020] mb-2">Rate Your Coach</h1>
+            <p className="text-[#666666]">Share your experience to help other athletes make informed decisions.</p>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              
+              <div className="space-y-6">
+                <Card>
+                  <CardContent className="p-6 space-y-5">
+                    <h2 className="text-lg font-bold text-[#202020] border-b border-gray-100 pb-3">
+                      Coach Information
+                    </h2>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-[#333333] mb-1">
+                        Coach Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={coachName}
+                        onChange={(e) => setCoachName(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
+                        placeholder="Enter coach's full name"
+                        data-testid="input-coach-name"
+                      />
+                      {errors.coachName && <p className="text-red-500 text-sm mt-1">{errors.coachName}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-[#333333] mb-1">
+                        Coach Instagram
+                      </label>
+                      <input
+                        type="text"
+                        value={coachInstagram}
+                        onChange={(e) => setCoachInstagram(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
+                        placeholder="@username"
+                        data-testid="input-coach-instagram"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-[#333333] mb-1">
+                        Coach Email
+                      </label>
+                      <input
+                        type="email"
+                        value={coachEmail}
+                        onChange={(e) => setCoachEmail(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
+                        placeholder="coach@example.com"
+                        data-testid="input-coach-email"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-[#333333] mb-1">
+                          Coach Phone Number
+                        </label>
+                        <input
+                          type="tel"
+                          value={coachPhone}
+                          onChange={(e) => setCoachPhone(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
+                          placeholder="+1 234 567 8900"
+                          data-testid="input-coach-phone"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#333333] mb-1">
+                          Coach WhatsApp
+                        </label>
+                        <input
+                          type="tel"
+                          value={coachWhatsApp}
+                          onChange={(e) => setCoachWhatsApp(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
+                          placeholder="+1 234 567 8900"
+                          data-testid="input-coach-whatsapp"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-[#333333] mb-1">
+                        Coaching Platform
+                      </label>
+                      <input
+                        type="text"
+                        value={coachingPlatform}
+                        onChange={(e) => setCoachingPlatform(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none"
+                        placeholder="Google Form, WhatsApp, Trainerize, Website URL"
+                        data-testid="input-coaching-platform"
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6 space-y-5">
+                    <h2 className="text-lg font-bold text-[#202020] border-b border-gray-100 pb-3">
+                      Ratings & Evaluation
+                    </h2>
+                    
+                    <div>
+                      <StarRating 
+                        value={overallRating} 
+                        onChange={setOverallRating} 
+                        label="Overall Star Rating *" 
+                      />
+                      {errors.overallRating && <p className="text-red-500 text-sm mt-1">{errors.overallRating}</p>}
+                    </div>
+
+                    <StarRating value={responseTime} onChange={setResponseTime} label="Response Time" />
+                    <StarRating value={knowledge} onChange={setKnowledge} label="Knowledge of Coach" />
+                    <StarRating value={results} onChange={setResults} label="Results With You" />
+                    <StarRating value={communication} onChange={setCommunication} label="Communication Level" />
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6 space-y-4">
+                    <h2 className="text-lg font-bold text-[#202020] border-b border-gray-100 pb-3">
+                      Communication Style
+                    </h2>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                      {communicationStyles.map((style) => (
+                        <div key={style} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={style}
+                            checked={selectedStyles.includes(style)}
+                            onCheckedChange={() => handleStyleToggle(style)}
+                            data-testid={`checkbox-style-${style.toLowerCase().replace(/\s+/g, '-')}`}
+                          />
+                          <label
+                            htmlFor={style}
+                            className="text-sm text-[#333333] cursor-pointer"
+                          >
+                            {style}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6 space-y-4">
+                    <h2 className="text-lg font-bold text-[#202020] border-b border-gray-100 pb-3">
+                      Proof of Coaching <span className="text-red-500">*</span>
+                    </h2>
+                    
+                    <div>
+                      <label 
+                        className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-[#F5C518] hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                          <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                          <p className="text-sm text-[#666666]">
+                            {proofFile ? proofFile.name : "Click to upload PDF, JPG, or PNG"}
+                          </p>
+                        </div>
+                        <input 
+                          type="file" 
+                          className="hidden" 
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={handleFileChange}
+                          data-testid="input-proof-file"
+                        />
+                      </label>
+                      <p className="text-xs text-[#666666] mt-2">
+                        Upload any statement, receipt, invoice, or proof of coaching. This will only be visible to the admin for verification purposes and will not be shown publicly.
+                      </p>
+                      {errors.proofFile && <p className="text-red-500 text-sm mt-1">{errors.proofFile}</p>}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="space-y-6">
+                <Card className="h-fit lg:sticky lg:top-8">
+                  <CardContent className="p-6 space-y-4">
+                    <h2 className="text-lg font-bold text-[#202020] border-b border-gray-100 pb-3">
+                      Written Review <span className="text-red-500">*</span>
+                    </h2>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-[#333333] mb-2">
+                        In your own words, describe your personal experience with this coach — both good and bad.
+                      </label>
+                      <textarea
+                        value={writtenReview}
+                        onChange={(e) => setWrittenReview(e.target.value)}
+                        className="w-full px-4 py-3 border border-gray-200 rounded-md focus:ring-2 focus:ring-[#F5C518] focus:border-transparent outline-none resize-none"
+                        rows={16}
+                        placeholder="Share your honest experience..."
+                        data-testid="textarea-written-review"
+                      />
+                      {errors.writtenReview && <p className="text-red-500 text-sm mt-1">{errors.writtenReview}</p>}
+                    </div>
+
+                    <Button 
+                      type="submit"
+                      className="w-full bg-[#F5C518] text-[#111111] font-bold py-3 border-[#F5C518]"
+                      data-testid="button-submit-review"
+                    >
+                      Submit Review
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
